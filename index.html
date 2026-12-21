@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>REDMOON / Luna Crossing — Game Menu UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --font-serif: "Cinzel", "Cormorant Garamond", "Trajan Pro", Palatino, Baskerville, Georgia, "Times New Roman", serif;
+    --ink: #070a0f;
+    --cream: rgba(242, 236, 224, 0.96);
+    --cream-soft: rgba(226, 220, 208, 0.94);
+    --muted: rgba(196, 193, 184, 0.80);
+    --tab-active: #fce3a8;
+    --amber-core: #ffe9aa;
+    --amber-glow: #ff9c26;
+    --slot-bg: rgba(10, 12, 16, 0.34);
+    --slot-border: rgba(198, 194, 184, 0.42);
+    --slot-hover-bg: rgba(24, 21, 18, 0.62);
+    --slot-hover-border: rgba(248, 192, 92, 0.92);
+    --slot-sel-bg: rgba(34, 26, 18, 0.72);
+    --slot-sel-border: rgba(255, 205, 108, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: var(--font-serif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #06080c;
+  }
+
+  /* Clean UI-free Luna Crossing harbor painting */
+  .backdrop-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Very subtle top/bottom edge polish so header & footer hairlines read cleanly */
+  .edge-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(4, 6, 10, 0.24) 0%, rgba(4, 6, 10, 0) 14%),
+      linear-gradient(to top, rgba(4, 6, 10, 0.26) 0%, rgba(4, 6, 10, 0) 10%);
+  }
+
+  /* Optional interactive drag ring overlay (only visible while dragging / Live mode) */
+  #fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  #charCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 0.2s ease;
+  }
+
+  .drag-rotate {
+    position: absolute;
+    left: 26%;
+    top: 15%;
+    right: 18%;
+    bottom: 8%;
+    cursor: grab;
+    z-index: 4;
+  }
+  .drag-rotate:active {
+    cursor: grabbing;
+  }
+
+  .menu-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .menu-ui.closed {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.012);
+  }
+
+  /* Fading hairlines matching hairline_fade.gdshader */
+  .h-rule {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      rgba(218, 213, 203, 0.08) 0%,
+      rgba(218, 213, 203, 0.30) 4%,
+      rgba(218, 213, 203, 0.30) 96%,
+      rgba(218, 213, 203, 0.08) 100%
+    );
+    pointer-events: none;
+  }
+  .h-rule.soft {
+    background: linear-gradient(
+      to right,
+      rgba(218, 213, 203, 0.20) 0%,
+      rgba(218, 213, 203, 0.22) 94%,
+      rgba(218, 213, 203, 0.05) 100%
+    );
+  }
+  .v-rule {
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      rgba(218, 213, 203, 0) 0%,
+      rgba(218, 213, 203, 0.24) 10%,
+      rgba(218, 213, 203, 0.24) 86%,
+      rgba(218, 213, 203, 0) 100%
+    );
+    pointer-events: none;
+  }
+  .v-rule.tab-div {
+    height: 22px;
+    background: linear-gradient(
+      to bottom,
+      rgba(218, 213, 203, 0) 0%,
+      rgba(218, 213, 203, 0.36) 14%,
+      rgba(218, 213, 203, 0.36) 86%,
+      rgba(218, 213, 203, 0) 100%
+    );
+  }
+
+  /* Header Bar (0 .. 7.8%) */
+  .header-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 7.7%;
+    display: flex;
+    align-items: center;
+    padding-left: clamp(22px, 3.0vw, 48px);
+    pointer-events: auto;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-title {
+    font-size: clamp(19px, 1.95vw, 30px);
+    letter-spacing: 0.23em;
+    font-weight: 400;
+    color: #f3ecdf;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  }
+  .brand-slash {
+    font-size: clamp(16px, 1.5vw, 22px);
+    color: rgba(155, 158, 162, 0.85);
+    font-weight: 400;
+  }
+  .brand-loc {
+    font-size: clamp(10px, 0.96vw, 15px);
+    letter-spacing: 0.20em;
+    color: rgba(224, 219, 207, 0.94);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  }
+  .header-rule {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 0;
+  }
+
+  /* Tab Bar (7.7% .. 14.8%) */
+  .tab-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 7.7%;
+    height: 7.0%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+  }
+  .tabs-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 3.0vw, 48px);
+    height: 100%;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: clamp(12px, 1.24vw, 19px);
+    letter-spacing: 0.24em;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: color 0.18s ease, text-shadow 0.18s ease;
+    position: relative;
+    outline: none;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  }
+  .tab-btn:hover,
+  .tab-btn:focus-visible {
+    color: var(--tab-active);
+  }
+  .tab-btn.active {
+    color: var(--tab-active);
+    text-shadow: 0 0 12px rgba(255, 156, 38, 0.34), 0 1px 6px rgba(0, 0, 0, 0.6);
+  }
+  .tab-bottom-rule {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 0;
+  }
+
+  /* Crisp luminous amber underline mirroring amber_tab_glow.gdshader */
+  .active-tab-indicator {
+    position: absolute;
+    bottom: -5px;
+    height: 12px;
+    pointer-events: none;
+    transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .active-tab-indicator::before {
+    content: "";
+    position: absolute;
+    inset: -3px -6px;
+    background: radial-gradient(ellipse 52% 60% at 50% 56%, rgba(255, 156, 38, 0.85) 0%, rgba(255, 146, 30, 0.22) 56%, rgba(255, 140, 24, 0) 100%);
+    filter: blur(2.5px);
+    animation: amberPulse 4.5s ease-in-out infinite;
+  }
+  .active-tab-indicator::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 48%;
+    height: 2.5px;
+    border-radius: 2px;
+    background: linear-gradient(
+      to right,
+      rgba(255, 224, 140, 0) 0%,
+      #ffd987 6%,
+      #fff1c8 50%,
+      #ffd987 94%,
+      rgba(255, 224, 140, 0) 100%
+    );
+    box-shadow: 0 0 8px rgba(255, 162, 42, 0.95), 0 0 18px rgba(255, 146, 28, 0.55);
+  }
+  @keyframes amberPulse {
+    0%, 100% { opacity: 0.92; }
+    50% { opacity: 1.0; }
+  }
+
+  /* Content Area (14.7% .. 93.0%) */
+  .content-area {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 14.7%;
+    bottom: 7.0%;
+    pointer-events: none;
+  }
+  .page {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .page.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Character Page */
+  #page-character {
+    pointer-events: none;
+  }
+  .char-left {
+    position: absolute;
+    left: 3.5%;
+    width: 19.6%;
+    top: 9.2%;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.35vh, 14px);
+    pointer-events: auto;
+  }
+  .char-right {
+    position: absolute;
+    left: 84.4%;
+    right: 3.3%;
+    top: 9.2%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(10px, 1.5vh, 16px);
+    pointer-events: auto;
+  }
+  .char-v-left {
+    position: absolute;
+    left: 25.3%;
+    top: 4%;
+    bottom: 11%;
+  }
+  .char-v-right {
+    position: absolute;
+    left: 82.7%;
+    top: 4%;
+    bottom: 16%;
+  }
+  .section-heading {
+    font-size: clamp(12px, 1.24vw, 18px);
+    letter-spacing: 0.22em;
+    color: rgba(242, 236, 224, 0.96);
+    font-weight: 400;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  }
+  .attr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: clamp(22px, 3.6vh, 33px);
+    font-size: clamp(11px, 1.05vw, 16px);
+    letter-spacing: 0.18em;
+    color: var(--cream-soft);
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+  }
+  .attr-row .val {
+    letter-spacing: 0.08em;
+    color: rgba(224, 218, 206, 0.94);
+    font-variant-numeric: tabular-nums;
+  }
+  .attr-rule {
+    height: 1px;
+    background: rgba(220, 215, 203, 0.19);
+  }
+  .section-spacer {
+    height: clamp(20px, 4.2vh, 42px);
+  }
+
+  /* Reusable Equipment Slot */
+  .attire-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: clamp(6px, 0.6vw, 10px);
+    margin-top: 2px;
+  }
+  .equip-slot {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: var(--slot-bg);
+    border: 1px solid var(--slot-border);
+    color: rgba(238, 226, 200, 0.96);
+    font-family: var(--font-serif);
+    font-size: clamp(9px, 0.72vw, 11px);
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4px;
+    transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    outline: none;
+  }
+  .equip-slot:hover,
+  .equip-slot:focus-visible {
+    background: var(--slot-hover-bg);
+    border-color: var(--slot-hover-border);
+    box-shadow: inset 0 0 14px rgba(255, 156, 38, 0.14);
+  }
+  .equip-slot.selected {
+    background: var(--slot-sel-bg);
+    border: 2px solid var(--slot-sel-border);
+    box-shadow: inset 0 0 18px rgba(255, 156, 38, 0.22), 0 0 12px rgba(255, 156, 38, 0.2);
+  }
+  .equip-slot .qty {
+    position: absolute;
+    right: 4px;
+    bottom: 2px;
+    font-size: 10px;
+    color: #fae0ad;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    z-index: 2;
+  }
+  .equip-slot .lvl-tag {
+    position: absolute;
+    right: 5px;
+    bottom: 3px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: #ffe8ad;
+    background: rgba(6, 8, 12, 0.72);
+    border: 1px solid rgba(250, 198, 102, 0.34);
+    padding: 1px 4px;
+    line-height: 1.1;
+    z-index: 2;
+  }
+  .equip-slot .lvl-tag.small {
+    right: 2px;
+    bottom: 2px;
+    font-size: 7.5px;
+    padding: 0 2.5px;
+  }
+  .equip-slot .slot-icon {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+  }
+  .equip-slot .slot-icon.gaia-glow {
+    width: 90%;
+    height: 90%;
+    filter: drop-shadow(0 0 8px rgba(72, 232, 128, 0.42)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));
+  }
+  .attr-header-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .level-pill {
+    font-size: clamp(10px, 0.86vw, 13px);
+    letter-spacing: 0.2em;
+    color: #fce3a8;
+    text-shadow: 0 0 10px rgba(255, 156, 38, 0.35), 0 1px 5px rgba(0, 0, 0, 0.65);
+  }
+  .equip-slot.large {
+    width: clamp(72px, 6.2vw, 96px);
+    margin: 8px auto 0;
+    font-size: clamp(10px, 0.8vw, 12px);
+  }
+  .slot-hint {
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: rgba(224, 218, 206, 0.56);
+    margin-top: 2px;
+    min-height: 14px;
+  }
+
+  /* Dark framed sub-pages (MAP / INVENTORY / SKILLS) */
+  .dark-frame {
+    background: rgba(6, 8, 12, 0.78);
+    border: 1px solid rgba(209, 204, 191, 0.24);
+    backdrop-filter: blur(8px);
+    padding: clamp(16px, 2vw, 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Map Page */
+  .map-main {
+    position: absolute;
+    left: 4%;
+    right: 28%;
+    top: 6%;
+    bottom: 8%;
+  }
+  .map-canvas-wrap {
+    flex: 1;
+    position: relative;
+    border: 1px solid rgba(209, 204, 191, 0.16);
+    background: radial-gradient(circle at 55% 42%, rgba(19, 27, 38, 0.88) 0%, rgba(9, 13, 20, 0.92) 70%, rgba(6, 8, 13, 0.96) 100%);
+    overflow: hidden;
+  }
+  .map-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: rgba(8, 10, 15, 0.86);
+    border: 1px solid rgba(240, 205, 130, 0.52);
+    color: var(--cream);
+    font-family: var(--font-serif);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    padding: 5px 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+  }
+  .map-pin::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber-glow);
+    box-shadow: 0 0 8px var(--amber-glow);
+  }
+  .map-pin:hover,
+  .map-pin.active {
+    border-color: var(--amber-core);
+    background: rgba(34, 24, 14, 0.94);
+    box-shadow: 0 0 14px rgba(255, 156, 38, 0.35);
+  }
+  .map-side {
+    position: absolute;
+    left: 75%;
+    right: 4%;
+    top: 6%;
+    bottom: 8%;
+  }
+  .loc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .loc-item {
+    background: transparent;
+    border: 1px solid transparent;
+    color: rgba(214, 209, 199, 0.82);
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-align: left;
+    padding: 7px 10px;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .loc-item:hover,
+  .loc-item.active {
+    color: var(--amber-core);
+    border-color: rgba(245, 184, 87, 0.55);
+    background: rgba(255, 156, 38, 0.08);
+  }
+
+  /* Inventory Page */
+  .inv-left {
+    position: absolute;
+    left: 4%;
+    right: 42%;
+    top: 6%;
+    bottom: 8%;
+  }
+  .inv-right {
+    position: absolute;
+    left: 62%;
+    right: 4%;
+    top: 6%;
+    bottom: 8%;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ui-btn {
+    background: rgba(10, 12, 16, 0.62);
+    border: 1px solid rgba(191, 189, 179, 0.34);
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .ui-btn:hover:not(:disabled),
+  .ui-btn.active {
+    color: #faebc7;
+    border-color: rgba(245, 184, 87, 0.88);
+    background: rgba(29, 23, 16, 0.82);
+  }
+  .ui-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .detail-title {
+    font-size: 17px;
+    letter-spacing: 0.2em;
+    color: #fae6b8;
+  }
+  .detail-meta {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(194, 191, 181, 0.74);
+  }
+  .detail-desc {
+    flex: 1;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(220, 214, 204, 0.88);
+  }
+  .action-row {
+    display: flex;
+    gap: 12px;
+  }
+  .action-row .ui-btn {
+    flex: 1;
+    padding: 10px;
+  }
+
+  /* Skills Page */
+  .skills-left {
+    position: absolute;
+    left: 4%;
+    right: 48%;
+    top: 6%;
+    bottom: 8%;
+  }
+  .skills-right {
+    position: absolute;
+    left: 56%;
+    right: 4%;
+    top: 6%;
+    bottom: 8%;
+  }
+  .skills-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .skill-row-btn {
+    background: rgba(10, 12, 16, 0.56);
+    border: 1px solid rgba(191, 189, 179, 0.24);
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-align: left;
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.16s;
+  }
+  .skill-row-btn:hover,
+  .skill-row-btn.active {
+    color: #faebc7;
+    border-color: rgba(245, 184, 87, 0.85);
+    background: rgba(34, 26, 17, 0.8);
+  }
+  .skill-stats {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: rgba(242, 198, 112, 0.94);
+  }
+
+  /* Footer Bar (93.0% .. 100%) */
+  .footer-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 7.0%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 clamp(22px, 2.8vw, 42px);
+    pointer-events: auto;
+  }
+  .footer-rule {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 0;
+  }
+  /* Hidden test controls revealed only on hover over bottom-left corner (keeps default screen 100% clean) */
+  .footer-left-hover {
+    position: absolute;
+    left: 24px;
+    top: 0;
+    bottom: 0;
+    width: 340px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .footer-left-hover:hover {
+    opacity: 1;
+  }
+  .preview-chip {
+    background: rgba(10, 12, 16, 0.78);
+    border: 1px solid rgba(191, 189, 179, 0.34);
+    color: rgba(220, 214, 202, 0.88);
+    font-family: var(--font-serif);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .preview-chip:hover,
+  .preview-chip.on {
+    color: #fae6b8;
+    border-color: rgba(245, 184, 87, 0.82);
+    background: rgba(36, 26, 15, 0.86);
+  }
+  .prompt-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(10px, 0.90vw, 13px);
+    letter-spacing: 0.18em;
+    color: rgba(228, 223, 211, 0.95);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  }
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid rgba(212, 207, 194, 0.78);
+    background: rgba(8, 10, 14, 0.56);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .badge-round {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 207, 194, 0.82);
+    background: rgba(8, 10, 14, 0.56);
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .close-btn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .close-btn:hover {
+    color: var(--tab-active);
+  }
+  .close-btn:hover .badge-round {
+    border-color: var(--tab-active);
+  }
+
+  /* Toast feedback */
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 9.5%;
+    transform: translateX(-50%) translateY(8px);
+    background: rgba(10, 12, 16, 0.88);
+    border: 1px solid rgba(245, 184, 87, 0.68);
+    color: #faebc7;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    padding: 7px 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 10;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Reopen overlay when menu closed */
+  .reopen-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 6;
+  }
+  .reopen-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .reopen-btn {
+    background: rgba(10, 12, 16, 0.82);
+    border: 1px solid rgba(245, 184, 87, 0.82);
+    color: #faebc7;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    letter-spacing: 0.24em;
+    padding: 12px 26px;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(255, 156, 38, 0.22);
+  }
+  .reopen-btn:hover {
+    background: rgba(34, 24, 14, 0.92);
+  }
+  .reopen-sub {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: rgba(214, 209, 199, 0.72);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <img src="godot_ready/assets/ui/game_menu/menu_backdrop_luna_crossing.png" class="backdrop-img" id="backdropImg" alt="Luna Crossing Harbor" />
+  <div class="edge-scrim"></div>
+  <canvas id="fxCanvas"></canvas>
+  <canvas id="charCanvas"></canvas>
+
+  <div class="drag-rotate" id="dragRotateArea" title="Drag left/right to rotate character mount"></div>
+
+  <div class="menu-ui" id="menuUI">
+    <!-- Header Bar -->
+    <header class="header-bar">
+      <div class="brand-row">
+        <span class="brand-title">REDMOON</span>
+        <span class="brand-slash">/</span>
+        <span class="brand-loc" id="locationSubtitle">LUNA CROSSING</span>
+      </div>
+      <div class="h-rule header-rule"></div>
+    </header>
+
+    <!-- Tab Bar -->
+    <nav class="tab-bar" id="tabBar" aria-label="Game Menu Tabs">
+      <div class="tabs-row">
+        <button class="tab-btn active" data-tab="0">CHARACTER</button>
+        <div class="v-rule tab-div"></div>
+        <button class="tab-btn" data-tab="1">MAP</button>
+        <div class="v-rule tab-div"></div>
+        <button class="tab-btn" data-tab="2">INVENTORY</button>
+        <div class="v-rule tab-div"></div>
+        <button class="tab-btn" data-tab="3">SKILLS</button>
+      </div>
+      <div class="h-rule tab-bottom-rule"></div>
+      <div class="active-tab-indicator" id="activeIndicator"></div>
+    </nav>
+
+    <!-- Content Area -->
+    <main class="content-area">
+      <!-- CHARACTER PAGE -->
+      <section class="page active" id="page-character">
+        <div class="char-left">
+          <div class="attr-header-row">
+            <h2 class="section-heading">ATTRIBUTES</h2>
+            <span class="level-pill" id="levelLabel">LV. 500</span>
+          </div>
+          <div class="h-rule soft"></div>
+
+          <div class="attr-row"><span>HEALTH</span><span class="val" id="attr-health">—</span></div>
+          <div class="attr-rule"></div>
+          <div class="attr-row"><span>ENERGY</span><span class="val" id="attr-energy">—</span></div>
+          <div class="attr-rule"></div>
+          <div class="attr-row"><span>STAMINA</span><span class="val" id="attr-stamina">—</span></div>
+          <div class="attr-rule"></div>
+          <div class="attr-row"><span>DAMAGE</span><span class="val" id="attr-damage">—</span></div>
+          <div class="attr-rule"></div>
+          <div class="attr-row"><span>DEFENSE</span><span class="val" id="attr-defense">—</span></div>
+          <div class="attr-rule"></div>
+
+          <div class="section-spacer"></div>
+          <h2 class="section-heading">ATTIRE</h2>
+          <div class="attire-row" id="attireRow"></div>
+          <div class="slot-hint" id="attireHint"></div>
+        </div>
+
+        <div class="v-rule char-v-left"></div>
+        <div class="v-rule char-v-right"></div>
+
+        <div class="char-right">
+          <h2 class="section-heading">WEAPON</h2>
+          <div class="h-rule soft"></div>
+          <button class="equip-slot large" id="weaponSlot" title="Weapon"></button>
+
+          <div class="section-spacer"></div>
+          <h2 class="section-heading">CORE</h2>
+          <div class="h-rule soft"></div>
+          <button class="equip-slot large" id="coreSlot" title="Core"></button>
+        </div>
+      </section>
+
+      <!-- MAP PAGE -->
+      <section class="page" id="page-map">
+        <div class="dark-frame map-main">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 class="section-heading">LUNA CROSSING — HARBOR MAP</h2>
+            <span class="detail-meta">NIGHT SECTOR 01</span>
+          </div>
+          <div class="h-rule soft"></div>
+          <div class="map-canvas-wrap" id="mapCanvasWrap">
+            <svg viewBox="0 0 800 460" style="width:100%;height:100%;display:block;opacity:0.72;">
+              <defs>
+                <radialGradient id="moonGlow" cx="82%" cy="18%" r="35%">
+                  <stop offset="0%" stop-color="rgba(194,48,48,0.28)" />
+                  <stop offset="100%" stop-color="rgba(194,48,48,0)" />
+                </radialGradient>
+              </defs>
+              <rect width="800" height="460" fill="url(#moonGlow)" />
+              <g stroke="rgba(180,190,205,0.12)" stroke-width="1">
+                <line x1="0" y1="92" x2="800" y2="92" />
+                <line x1="0" y1="184" x2="800" y2="184" />
+                <line x1="0" y1="276" x2="800" y2="276" />
+                <line x1="0" y1="368" x2="800" y2="368" />
+                <line x1="160" y1="0" x2="160" y2="460" />
+                <line x1="320" y1="0" x2="320" y2="460" />
+                <line x1="480" y1="0" x2="480" y2="460" />
+                <line x1="640" y1="0" x2="640" y2="460" />
+              </g>
+              <path d="M 0 330 Q 220 290, 410 345 T 800 310 L 800 460 L 0 460 Z" fill="rgba(14,24,38,0.85)" stroke="rgba(214,209,199,0.25)" />
+              <path d="M 30 322 Q 240 278, 430 334 T 770 302" fill="none" stroke="rgba(245,184,87,0.42)" stroke-width="2" />
+              <path d="M 190 120 L 410 210 L 600 155 M 410 210 L 420 355 M 410 210 L 210 265" fill="none" stroke="rgba(214,209,199,0.22)" stroke-width="3" />
+              <circle cx="410" cy="210" r="46" fill="rgba(245,184,87,0.06)" stroke="rgba(245,184,87,0.38)" stroke-width="1.5" />
+            </svg>
+            <div id="mapPins"></div>
+          </div>
+        </div>
+
+        <aside class="dark-frame map-side">
+          <h2 class="section-heading">CURRENT REGION</h2>
+          <div class="h-rule soft"></div>
+          <div class="detail-title" id="mapRegionName" style="font-size:14px;">LUNA CROSSING</div>
+
+          <h2 class="section-heading" style="margin-top:8px;">ACTIVE OBJECTIVE</h2>
+          <div class="h-rule soft"></div>
+          <p class="detail-desc" id="mapObjective" style="flex:0;font-size:13px;">Meet Nia near the Central Plaza fountain or inspect the Harbor Piers.</p>
+
+          <h2 class="section-heading" style="margin-top:8px;">LANDMARKS</h2>
+          <div class="h-rule soft"></div>
+          <div class="loc-list" id="mapLocationsList"></div>
+        </aside>
+      </section>
+
+      <!-- INVENTORY PAGE -->
+      <section class="page" id="page-inventory">
+        <div class="dark-frame inv-left">
+          <h2 class="section-heading">INVENTORY</h2>
+          <div class="h-rule soft"></div>
+          <div class="filter-row" id="invFilters">
+            <button class="ui-btn active" data-filter="ALL">ALL</button>
+            <button class="ui-btn" data-filter="CONSUMABLES">CONSUMABLES</button>
+            <button class="ui-btn" data-filter="GEAR">GEAR</button>
+            <button class="ui-btn" data-filter="MATERIALS">MATERIALS</button>
+          </div>
+          <div class="inv-grid" id="invGrid"></div>
+        </div>
+
+        <aside class="dark-frame inv-right">
+          <h2 class="section-heading">DETAILS</h2>
+          <div class="h-rule soft"></div>
+          <div class="detail-title" id="invDetailName">NO ITEM SELECTED</div>
+          <div class="detail-meta" id="invDetailCat">—</div>
+          <div class="detail-meta" id="invDetailQty" style="color:var(--cream-soft);"></div>
+          <p class="detail-desc" id="invDetailDesc">Select an item slot to inspect details, consume supplies, or equip gear onto the CHARACTER tab.</p>
+          <div class="action-row">
+            <button class="ui-btn" id="invUseBtn" disabled>USE</button>
+            <button class="ui-btn" id="invEquipBtn" disabled>EQUIP</button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- SKILLS PAGE -->
+      <section class="page" id="page-skills">
+        <div class="dark-frame skills-left">
+          <h2 class="section-heading">SKILLS</h2>
+          <div class="h-rule soft"></div>
+          <div class="skills-list" id="skillsList"></div>
+        </div>
+
+        <aside class="dark-frame skills-right">
+          <h2 class="section-heading">SKILL DETAILS</h2>
+          <div class="h-rule soft"></div>
+          <div class="detail-title" id="skillName">STRIKE</div>
+          <div class="detail-meta" id="skillCat">MELEE / CORE</div>
+          <div class="skill-stats" id="skillStats">ENERGY 0 / STAMINA 12 / CD 0.7s</div>
+          <p class="detail-desc" id="skillDesc"></p>
+          <button class="ui-btn" id="skillSelectBtn" style="padding:11px;">SELECT SKILL</button>
+        </aside>
+      </section>
+    </main>
+
+    <!-- Footer Bar -->
+    <footer class="footer-bar">
+      <div class="h-rule footer-rule"></div>
+      <div class="footer-left-hover" title="Hover bottom-left or press Space / L / G for test toggles">
+        <button class="preview-chip on" id="toggleSpinBtn">SPACE · SPIN: ON</button>
+        <button class="preview-chip" id="toggleStatsBtn">L · LIVE STATS</button>
+        <button class="preview-chip" id="togglePromptBtn">G · GLYPHS: GP</button>
+      </div>
+      <div class="prompt-bar">
+        <span class="badge-pill" id="badgePrev">LB</span>
+        <span style="opacity:0.7;">/</span>
+        <span class="badge-pill" id="badgeNext">RB</span>
+        <span>TABS</span>
+        <div class="v-rule tab-div" style="height:17px;margin:0 4px;"></div>
+        <button class="close-btn" id="closeBtn">
+          <span class="badge-round" id="badgeClose">B</span>
+          <span>CLOSE</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="reopen-overlay" id="reopenOverlay">
+    <button class="reopen-btn" id="reopenBtn">REOPEN REDMOON MENU</button>
+    <span class="reopen-sub">PRESS TAB / ESC OR CLICK TO OPEN</span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(() => {
+  const state = {
+    open: true,
+    activeTab: 0,
+    liveStatsMode: true,
+    promptMode: "gamepad",
+    idleSpin: true,
+    spinSpeed: 0.55,
+    spinVelocity: 0.0,
+    rotYaw: 0.0,
+    targetYaw: 0.0,
+    dragging: false,
+    lastDragX: 0,
+    lastDragTime: 0,
+    dragIndicatorAlpha: 0,
+    stats: { level: 500, hp: 7480, maxHp: 7480, mp: 3790, maxMp: 3790, sp: 1250, maxSp: 1250, damage: 2184, defense: 1640 },
+    equipped: { attire: [null, null, null, null, null], weapon: null, core: null },
+    invFilter: "ALL",
+    selectedInvIdx: -1,
+    activeSkillId: "gaia",
+    selectedSkillId: "gaia",
+    selectedLocation: "CENTRAL PLAZA",
+    inventory: [
+      { id: "gaia", name: "Wand of Gaia", short: "GAIA", badge: "LV 500", category: "GEAR", qty: 1, equipSlot: "weapon", icon: "godot_ready/assets/ui/game_menu/icons/wand_of_gaia_icon.png", description: "Relic emerald crystal staff (+520 DMG). Channels Gaia energy for levitation and arcane volleys." },
+      { id: "core", name: "Wand Core", short: "CORE", badge: "LV 400", category: "GEAR", qty: 1, equipSlot: "core", icon: "godot_ready/assets/ui/game_menu/icons/wand_core_icon.png", description: "Level 400 radiant emerald-and-gold Gaia core (+650 DMG, +1,200 Energy)." },
+      { id: "head_500", name: "Lunar Circlet", short: "HEAD", badge: "500", category: "GEAR", qty: 1, equipSlot: "attire", slotIndex: 0, icon: "godot_ready/assets/ui/game_menu/icons/attire_head_icon.png", description: "Lv. 500 Headgear (+260 DEF, +220 HP). Focuses nocturnal lunar resonance." },
+      { id: "coat", name: "Thornmoon Bodice", short: "BODY", badge: "500", category: "GEAR", qty: 1, equipSlot: "attire", slotIndex: 1, icon: "godot_ready/assets/ui/game_menu/icons/attire_outfit_icon.png", description: "Lv. 500 Outfit (+480 DEF, +480 HP). Tailored armor-weave worn in Luna Crossing." },
+      { id: "hands_500", name: "Gaia Bracers", short: "HAND", badge: "500", category: "GEAR", qty: 1, equipSlot: "attire", slotIndex: 2, icon: "godot_ready/assets/ui/game_menu/icons/attire_hands_icon.png", description: "Lv. 500 Bracers (+280 DEF, +240 STAM). Stabilizes staff grip during high-energy casts." },
+      { id: "legs_500", name: "Thornmoon Belt & Skirt", short: "LEGS", badge: "500", category: "GEAR", qty: 1, equipSlot: "attire", slotIndex: 3, icon: "godot_ready/assets/ui/game_menu/icons/attire_legs_icon.png", description: "Lv. 500 Legs (+340 DEF, +342 HP). Reinforced filigree waist belt and pleated panels." },
+      { id: "boots", name: "Basalt Strider Boots", short: "BOOT", badge: "500", category: "GEAR", qty: 1, equipSlot: "attire", slotIndex: 4, icon: "godot_ready/assets/ui/game_menu/icons/attire_boots_icon.png", description: "Lv. 500 Boots (+280 DEF, +300 STAM). Grounded treads etched with levitation runes." },
+      { id: "blade", name: "Warden Blade", short: "BLD", category: "GEAR", qty: 1, equipSlot: "weapon", description: "Balanced steel blade forged for nocturnal patrol." },
+      { id: "food", name: "Food", short: "FOOD", category: "CONSUMABLES", qty: 6, usable: true, description: "Warm harbor ration. Restores +45 Health." },
+      { id: "mana", name: "Mana Potion", short: "MANA", category: "CONSUMABLES", qty: 4, usable: true, description: "Distilled lunar elixir. Restores +30 Energy." },
+      { id: "scrap", name: "Metal Scrap", short: "SCRP", category: "MATERIALS", qty: 12, description: "Salvaged industrial plating from Luna Crossing docks." },
+      { id: "cell", name: "Energy Cell", short: "CELL", category: "MATERIALS", qty: 5, description: "Compact power module used to energize harbor gear." },
+    ],
+    skills: [
+      { id: "strike", name: "STRIKE", category: "MELEE / CORE", energy: 0, stamina: 12, cd: 0.7, description: "Measured close-quarters weapon strike that closes distance and maintains combat rhythm." },
+      { id: "pulse", name: "PULSE", category: "RANGED / ARCANA", energy: 18, stamina: 0, cd: 2.4, description: "Releases a concentrated energy bolt forward along the aiming vector." },
+      { id: "gaia", name: "WAND OF GAIA", category: "RELIC / RANGED", energy: 26, stamina: 0, cd: 3.5, description: "Channels the Wand of Gaia orb into a focused projectile that strikes distant foes." },
+      { id: "guard", name: "GUARD", category: "DEFENSE", energy: 10, stamina: 18, cd: 1.6, description: "Raises a brief defensive stance reducing incoming damage and stabilizing posture." },
+      { id: "storm_riff", name: "STORM RIFF", category: "BURST / AOE", energy: 35, stamina: 10, cd: 8.0, description: "Unleashes repeated crackling arcs around the caster, disrupting nearby enemies." },
+      { id: "basic_skill", name: "BASIC SKILL", category: "CONCEPT / ARCANA", energy: 20, stamina: 0, cd: 3.0, description: "Suspends the equipped weapon and gathers an orange-and-green energy sphere before launching." },
+    ],
+    locations: [
+      { name: "CENTRAL PLAZA", x: 51, y: 46, obj: "Meet Nia near the fountain to begin the Harbor investigation." },
+      { name: "ROOT MONOLITH", x: 24, y: 26, obj: "Enter the Mission Hall and speak with Kyle." },
+      { name: "VAULT BANK", x: 75, y: 34, obj: "Inspect the guarded bank lobby and teller counter." },
+      { name: "LUNA CLINIC", x: 26, y: 58, obj: "Check supplies and talk with Nia about recovery gear." },
+      { name: "HARBOR PIERS", x: 53, y: 77, obj: "Survey the wet basalt seawall under the Redmoon." },
+    ],
+  };
+
+  const attireNames = ["HEAD", "OUTFIT", "HANDS", "LEGS", "BOOTS"];
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  // Real-time spinning stone dais + continuous 360° amber ring light (fixes blacked-out front center)
+  const backdropImg = document.getElementById("backdropImg");
+  const fx = document.getElementById("fxCanvas");
+  const ctx = fx.getContext("2d");
+  let cw = 1280, ch = 720;
+
+  // Exact pixel-probed ellipse geometry in menu_backdrop_luna_crossing.png (1500 x 845)
+  const DAIS = {
+    cx: 0.5027,
+    cyTop: 0.7060,
+    rxTop: 0.1860,
+    ryTop: 0.0410,
+    cyRing: 0.7205,
+    rxRing: 0.1930,
+    ryRing: 0.0485,
+  };
+
+  // Extract the clean stone top ellipse into a circular 512x512 offscreen canvas so it rotates cleanly in 3D perspective
+  const discSize = 512;
+  const discCanvas = document.createElement("canvas");
+  discCanvas.width = discSize;
+  discCanvas.height = discSize;
+  const dCtx = discCanvas.getContext("2d");
+  let discReady = false;
+
+  function buildDiscTexture() {
+    if (!backdropImg.complete || backdropImg.naturalWidth === 0) return;
+    const nw = backdropImg.naturalWidth;
+    const nh = backdropImg.naturalHeight;
+    const sx = (DAIS.cx - DAIS.rxTop) * nw;
+    const sy = (DAIS.cyTop - DAIS.ryTop) * nh;
+    const sw = DAIS.rxTop * 2 * nw;
+    const sh = DAIS.ryTop * 2 * nh;
+    dCtx.clearRect(0, 0, discSize, discSize);
+    dCtx.save();
+    dCtx.beginPath();
+    dCtx.arc(discSize / 2, discSize / 2, discSize / 2 - 2, 0, Math.PI * 2);
+    dCtx.clip();
+    dCtx.drawImage(backdropImg, sx, sy, sw, sh, 0, 0, discSize, discSize);
+    dCtx.restore();
+    discReady = true;
+  }
+  backdropImg.addEventListener("load", buildDiscTexture);
+  if (backdropImg.complete) buildDiscTexture();
+
+  // Compute object-fit: cover screen rect for backdropImg so UVs align at every aspect ratio
+  function getCoverRect() {
+    const nw = backdropImg.naturalWidth || 1500;
+    const nh = backdropImg.naturalHeight || 845;
+    const imgAspect = nw / nh;
+    const vpAspect = cw / ch;
+    let sw, sh, ox, oy;
+    if (vpAspect > imgAspect) {
+      sw = cw;
+      sh = cw / imgAspect;
+      ox = 0;
+      oy = (ch - sh) * 0.5;
+    } else {
+      sh = ch;
+      sw = ch * imgAspect;
+      ox = (cw - sw) * 0.5;
+      oy = 0;
+    }
+    return { ox, oy, sw, sh };
+  }
+
+  function resizeFx() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = window.innerWidth;
+    ch = window.innerHeight;
+    fx.width = Math.floor(cw * dpr);
+    fx.height = Math.floor(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    syncIndicator(false);
+  }
+  window.addEventListener("resize", resizeFx);
+
+  let lastFrameMs = performance.now();
+  function renderFx(now) {
+    const dt = Math.min(0.05, Math.max(0.0, (now - lastFrameMs) * 0.001));
+    lastFrameMs = now;
+    const time = now * 0.001;
+
+    if (!state.dragging && state.open && state.activeTab === 0) {
+      if (Math.abs(state.spinVelocity) > 0.01) {
+        state.targetYaw += state.spinVelocity * dt;
+        state.spinVelocity *= Math.pow(0.08, dt);
+      } else {
+        state.spinVelocity = 0;
+      }
+      if (state.idleSpin) {
+        state.targetYaw += state.spinSpeed * dt;
+      }
+    }
+    state.rotYaw += (state.targetYaw - state.rotYaw) * Math.min(1, dt * 10.0);
+    const targetDragAlpha = state.dragging ? 1.0 : 0.0;
+    state.dragIndicatorAlpha += (targetDragAlpha - state.dragIndicatorAlpha) * 0.14;
+
+    ctx.clearRect(0, 0, cw, ch);
+
+    if (state.open && state.activeTab === 0) {
+      const { ox, oy, sw, sh } = getCoverRect();
+      const cx = ox + DAIS.cx * sw;
+      const cyTop = oy + DAIS.cyTop * sh;
+      const rxTop = DAIS.rxTop * sw;
+      const ryTop = DAIS.ryTop * sh;
+      const cyRing = oy + DAIS.cyRing * sh;
+      const rxRing = DAIS.rxRing * sw;
+      const ryRing = DAIS.ryRing * sh;
+      const pulse = 0.94 + Math.sin(time * 1.45) * 0.06;
+
+      // 1. 360° BACK RIM HALO (drawn slightly behind the back lip of the spinning slab)
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.beginPath();
+      ctx.ellipse(cx, cyTop - ryTop * 0.04, rxTop * 1.015, ryTop * 1.03, 0, Math.PI * 0.98, Math.PI * 2.02);
+      ctx.strokeStyle = `rgba(255, 148, 36, ${0.34 * pulse})`;
+      ctx.lineWidth = Math.max(8, sh * 0.015);
+      ctx.filter = "blur(5px)";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(cx, cyTop - ryTop * 0.04, rxTop * 1.012, ryTop * 1.02, 0, Math.PI * 1.02, Math.PI * 1.98);
+      ctx.strokeStyle = `rgba(255, 224, 148, ${0.52 * pulse})`;
+      ctx.lineWidth = Math.max(1.8, sh * 0.0026);
+      ctx.filter = "none";
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. SPINNING STONE TOP SLAB (clearly readable 3D basalt rotation with carved masonry & brass inlays)
+      if (discReady) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx, cyTop, rxTop * 0.965, ryTop * 0.955, 0, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.translate(cx, cyTop);
+        ctx.scale(1, ryTop / rxTop);
+        ctx.rotate(state.rotYaw);
+        ctx.filter = "contrast(1.18) brightness(1.08)";
+        ctx.globalAlpha = 1.0;
+        ctx.drawImage(discCanvas, -rxTop, -rxTop, rxTop * 2, rxTop * 2);
+        ctx.filter = "none";
+
+        // Subtle recessed concentric inner ring carved into the stone dais
+        ctx.strokeStyle = "rgba(8, 8, 10, 0.58)";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, rxTop * 0.62, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 214, 140, 0.22)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, rxTop * 0.626, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 8 carved radial masonry slab seams (dark groove + warm bevel highlight)
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const nx = -sa, ny = ca;
+          ctx.strokeStyle = "rgba(6, 6, 8, 0.64)";
+          ctx.lineWidth = 4.0;
+          ctx.beginPath();
+          ctx.moveTo(ca * rxTop * 0.22, sa * rxTop * 0.22);
+          ctx.lineTo(ca * rxTop * 0.96, sa * rxTop * 0.96);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(255, 224, 162, 0.26)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(ca * rxTop * 0.22 + nx * 2.4, sa * rxTop * 0.22 + ny * 2.4);
+          ctx.lineTo(ca * rxTop * 0.96 + nx * 2.4, sa * rxTop * 0.96 + ny * 2.4);
+          ctx.stroke();
+        }
+
+        // 4 cardinal inlaid brass/gold index chevrons around the outer rim so rotation is unmistakable
+        for (let k = 0; k < 4; k++) {
+          const a = (k * Math.PI) / 2;
+          ctx.save();
+          ctx.rotate(a);
+          ctx.fillStyle = "rgba(255, 212, 126, 0.58)";
+          ctx.beginPath();
+          ctx.moveTo(rxTop * 0.89, 0);
+          ctx.lineTo(rxTop * 0.77, -rxTop * 0.038);
+          ctx.lineTo(rxTop * 0.79, 0);
+          ctx.lineTo(rxTop * 0.77, rxTop * 0.038);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Stationary harbor lighting gradient across the rotating slab so it reads convincingly 3D
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cx, cyTop, rxTop * 0.965, ryTop * 0.955, 0, 0, Math.PI * 2);
+        ctx.clip();
+        const topLight = ctx.createLinearGradient(0, cyTop - ryTop, 0, cyTop + ryTop);
+        topLight.addColorStop(0, "rgba(0, 0, 0, 0.16)");
+        topLight.addColorStop(0.6, "rgba(0, 0, 0, 0)");
+        topLight.addColorStop(1, "rgba(255, 198, 120, 0.09)");
+        ctx.fillStyle = topLight;
+        ctx.fillRect(cx - rxTop, cyTop - ryTop, rxTop * 2, ryTop * 2);
+        ctx.restore();
+      }
+
+      // 2b. ANIMATED CURVED CYLINDRICAL SIDE-WALL STONE BLOCK JOINTS (glide horizontally in lockstep with yaw!)
+      const rimUpperTop = cyTop;
+      const rimLowerBot = cyRing + sh * 0.028;
+      ctx.save();
+      for (let k = 0; k < 12; k++) {
+        const a = state.rotYaw + (k * Math.PI * 2) / 12;
+        const sa = Math.sin(a);
+        if (sa <= 0.03) continue; // front-facing half of the cylinder only
+        const ca = Math.cos(a);
+        const jx = cx + ca * rxRing * 0.992;
+        const yLipTop = rimUpperTop + sa * ryTop * 0.985;
+        const yGroove = cyRing + sa * ryRing;
+        const yBot = rimLowerBot + sa * ryRing * 0.92;
+        const edgeFade = Math.min(1, sa * 2.2);
+
+        // Dark vertical stone seam on upper lip & lower base wall
+        ctx.strokeStyle = `rgba(6, 5, 6, ${0.65 * edgeFade})`;
+        ctx.lineWidth = Math.max(1.8, sw * 0.0022 * sa);
+        ctx.beginPath();
+        ctx.moveTo(jx, yLipTop);
+        ctx.lineTo(jx, yGroove - 2);
+        ctx.moveTo(jx, yGroove + 3);
+        ctx.lineTo(jx, yBot);
+        ctx.stroke();
+
+        // Subtle warm edge glint next to seam
+        ctx.strokeStyle = `rgba(255, 208, 124, ${0.26 * edgeFade})`;
+        ctx.lineWidth = Math.max(1.0, sw * 0.0011 * sa);
+        ctx.beginPath();
+        ctx.moveTo(jx + 2.2, yLipTop + 1);
+        ctx.lineTo(jx + 2.2, yGroove - 2);
+        ctx.moveTo(jx + 2.2, yGroove + 3);
+        ctx.lineTo(jx + 2.2, yBot - 1);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3. CONTINUOUS 360° FRONT AMBER SEAM (completely fills the blacked-out front gap!)
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // Wide soft amber glow halo across the entire front 180° arc
+      ctx.beginPath();
+      ctx.ellipse(cx, cyRing, rxRing, ryRing, 0, -0.02, Math.PI + 0.02);
+      ctx.strokeStyle = `rgba(255, 138, 28, ${0.46 * pulse})`;
+      ctx.lineWidth = Math.max(12, sh * 0.022);
+      ctx.filter = "blur(6px)";
+      ctx.stroke();
+
+      // Tight warm amber core halo
+      ctx.beginPath();
+      ctx.ellipse(cx, cyRing, rxRing, ryRing, 0, 0, Math.PI);
+      ctx.strokeStyle = `rgba(255, 178, 62, ${0.82 * pulse})`;
+      ctx.lineWidth = Math.max(4.5, sh * 0.0072);
+      ctx.filter = "blur(1.8px)";
+      ctx.stroke();
+
+      // Crisp incandescent white-gold filament right across the front center
+      ctx.beginPath();
+      ctx.ellipse(cx, cyRing, rxRing, ryRing, 0, 0.01, Math.PI - 0.01);
+      ctx.strokeStyle = `rgba(255, 240, 190, ${0.98 * pulse})`;
+      ctx.lineWidth = Math.max(2.0, sh * 0.003);
+      ctx.filter = "none";
+      ctx.stroke();
+
+      // Traveling light glints orbiting 360° around the dais rim
+      for (let g = 0; g < 3; g++) {
+        const ga = ((state.rotYaw * 1.35 + (g * Math.PI * 2) / 3) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const gx = cx + Math.cos(ga) * rxRing;
+        const gy = (ga <= Math.PI ? cyRing : cyTop - ryTop * 0.04) + Math.sin(ga) * (ga <= Math.PI ? ryRing : ryTop * 1.02);
+        const gr = Math.max(16, sw * 0.022);
+        const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        grad.addColorStop(0, "rgba(255, 246, 210, 0.72)");
+        grad.addColorStop(0.35, "rgba(255, 174, 54, 0.28)");
+        grad.addColorStop(1, "rgba(255, 140, 20, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Warm wet-stone reflection spill strictly on the pier floor BELOW the front rim
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cyRing, rxRing * 1.02, ryRing * 1.05, 0, 0, Math.PI);
+      ctx.lineTo(cx - rxRing * 1.4, ch);
+      ctx.lineTo(cx + rxRing * 1.4, ch);
+      ctx.closePath();
+      ctx.clip();
+
+      const refY = cyRing + ryRing * 1.05;
+      const refGrad = ctx.createRadialGradient(cx, refY, rxRing * 0.04, cx, refY, rxRing * 0.95);
+      refGrad.addColorStop(0, `rgba(255, 162, 48, ${0.22 * pulse})`);
+      refGrad.addColorStop(0.45, `rgba(220, 114, 24, ${0.09 * pulse})`);
+      refGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = refGrad;
+      ctx.fillRect(cx - rxRing * 1.1, refY - 6, rxRing * 2.2, sh * 0.11);
+      ctx.restore();
+
+      ctx.restore();
+
+      // Subtle angle readout only while actively dragging
+      if (state.dragIndicatorAlpha > 0.03) {
+        ctx.save();
+        ctx.globalAlpha = state.dragIndicatorAlpha * 0.85;
+        ctx.font = "11px Cinzel, Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(255, 234, 182, 0.95)";
+        const deg = (((Math.round((state.rotYaw * 180) / Math.PI)) % 360) + 360) % 360;
+        ctx.fillText(`DAIS ${deg}°`, cx, cyTop - ryTop * 1.7);
+        ctx.restore();
+      }
+    }
+    requestAnimationFrame(renderFx);
+  }
+
+  // Tabs & glowing amber underline indicator
+  const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+  const pages = [
+    document.getElementById("page-character"),
+    document.getElementById("page-map"),
+    document.getElementById("page-inventory"),
+    document.getElementById("page-skills"),
+  ];
+  const indicator = document.getElementById("activeIndicator");
+
+  function syncIndicator(animate = true) {
+    const btn = tabBtns[state.activeTab];
+    const barRect = document.getElementById("tabBar").getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    if (!animate) indicator.style.transition = "none";
+    indicator.style.left = `${btnRect.left - barRect.left - 18}px`;
+    indicator.style.width = `${btnRect.width + 36}px`;
+    if (!animate) requestAnimationFrame(() => (indicator.style.transition = ""));
+  }
+
+  function setTab(index) {
+    state.activeTab = ((index % 4) + 4) % 4;
+    tabBtns.forEach((b, i) => b.classList.toggle("active", i === state.activeTab));
+    pages.forEach((p, i) => p.classList.toggle("active", i === state.activeTab));
+    document.getElementById("dragRotateArea").style.pointerEvents = state.activeTab === 0 ? "auto" : "none";
+    syncIndicator(true);
+  }
+  tabBtns.forEach((btn) => btn.addEventListener("click", () => setTab(Number(btn.dataset.tab))));
+
+  function renderAttributes() {
+    const setText = (id, v) => (document.getElementById(id).textContent = v);
+    const lvlEl = document.getElementById("levelLabel");
+    if (!state.liveStatsMode) {
+      if (lvlEl) lvlEl.textContent = "";
+      setText("attr-health", "—");
+      setText("attr-energy", "—");
+      setText("attr-stamina", "—");
+      setText("attr-damage", "—");
+      setText("attr-defense", "—");
+    } else {
+      const s = state.stats;
+      if (lvlEl) lvlEl.textContent = `LV. ${s.level}`;
+      setText("attr-health", s.hp.toLocaleString());
+      setText("attr-energy", s.mp.toLocaleString());
+      setText("attr-stamina", s.sp.toLocaleString());
+      setText("attr-damage", s.damage.toLocaleString());
+      setText("attr-defense", s.defense.toLocaleString());
+    }
+  }
+
+  function fillSlotElement(el, item, isLarge) {
+    el.innerHTML = "";
+    if (!item) return;
+    if (item.icon) {
+      const img = document.createElement("img");
+      img.className = "slot-icon" + (item.id === "gaia" || item.id === "core" ? " gaia-glow" : "");
+      img.src = item.icon;
+      img.alt = item.name;
+      el.appendChild(img);
+    } else {
+      el.textContent = item.short;
+    }
+    if (item.badge) {
+      const tag = document.createElement("span");
+      tag.className = "lvl-tag" + (isLarge ? "" : " small");
+      tag.textContent = item.badge;
+      el.appendChild(tag);
+    } else if (item.qty > 1) {
+      const q = document.createElement("span");
+      q.className = "qty";
+      q.textContent = item.qty;
+      el.appendChild(q);
+    }
+  }
+
+  function renderEquipSlots() {
+    const attireRow = document.getElementById("attireRow");
+    attireRow.innerHTML = "";
+    state.equipped.attire.forEach((item, idx) => {
+      const b = document.createElement("button");
+      b.className = "equip-slot";
+      b.title = item ? `${attireNames[idx]} — ${item.name}` : attireNames[idx];
+      fillSlotElement(b, item, false);
+      b.addEventListener("mouseenter", () => {
+        document.getElementById("attireHint").textContent = item ? `${attireNames[idx]}: ${item.name.toUpperCase()} (LV 500)` : attireNames[idx];
+      });
+      b.addEventListener("mouseleave", () => (document.getElementById("attireHint").textContent = ""));
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".equip-slot").forEach((el) => el.classList.remove("selected"));
+        b.classList.add("selected");
+        showToast(item ? `${attireNames[idx]} — ${item.name.toUpperCase()} (LV 500)` : `${attireNames[idx]} SLOT EMPTY`);
+      });
+      attireRow.appendChild(b);
+    });
+    const wBtn = document.getElementById("weaponSlot");
+    fillSlotElement(wBtn, state.equipped.weapon, true);
+    wBtn.title = state.equipped.weapon ? `${state.equipped.weapon.name} (${state.equipped.weapon.badge || ""})` : "Weapon";
+    const cBtn = document.getElementById("coreSlot");
+    fillSlotElement(cBtn, state.equipped.core, true);
+    cBtn.title = state.equipped.core ? `${state.equipped.core.name} (${state.equipped.core.badge || ""})` : "Core";
+  }
+
+  document.getElementById("weaponSlot").addEventListener("click", (e) => {
+    document.querySelectorAll(".equip-slot").forEach((el) => el.classList.remove("selected"));
+    e.currentTarget.classList.add("selected");
+    showToast(state.equipped.weapon ? `WEAPON — ${state.equipped.weapon.name.toUpperCase()}` : "WEAPON SLOT EMPTY");
+  });
+  document.getElementById("coreSlot").addEventListener("click", (e) => {
+    document.querySelectorAll(".equip-slot").forEach((el) => el.classList.remove("selected"));
+    e.currentTarget.classList.add("selected");
+    showToast(state.equipped.core ? `CORE — ${state.equipped.core.name.toUpperCase()}` : "CORE SLOT EMPTY");
+  });
+
+  function renderMap() {
+    const pins = document.getElementById("mapPins");
+    const list = document.getElementById("mapLocationsList");
+    pins.innerHTML = "";
+    list.innerHTML = "";
+    state.locations.forEach((loc) => {
+      const pin = document.createElement("button");
+      pin.className = "map-pin" + (loc.name === state.selectedLocation ? " active" : "");
+      pin.style.left = `${loc.x}%`;
+      pin.style.top = `${loc.y}%`;
+      pin.textContent = loc.name;
+      pin.addEventListener("click", () => {
+        state.selectedLocation = loc.name;
+        document.getElementById("mapRegionName").textContent = loc.name;
+        document.getElementById("mapObjective").textContent = loc.obj;
+        renderMap();
+      });
+      pins.appendChild(pin);
+
+      const item = document.createElement("button");
+      item.className = "loc-item" + (loc.name === state.selectedLocation ? " active" : "");
+      item.textContent = loc.name;
+      item.addEventListener("click", () => pin.click());
+      list.appendChild(item);
+    });
+  }
+
+  function renderInventory() {
+    const grid = document.getElementById("invGrid");
+    grid.innerHTML = "";
+    const filtered = state.inventory.filter((it) => state.invFilter === "ALL" || it.category === state.invFilter);
+    for (let i = 0; i < 24; i++) {
+      const item = filtered[i] || null;
+      const b = document.createElement("button");
+      b.className = "equip-slot" + (i === state.selectedInvIdx ? " selected" : "");
+      if (item) {
+        fillSlotElement(b, item, false);
+        b.title = item.name;
+      }
+      b.addEventListener("click", () => {
+        state.selectedInvIdx = item ? i : -1;
+        renderInventory();
+        updateInvDetails(item);
+      });
+      grid.appendChild(b);
+    }
+    updateInvDetails(state.selectedInvIdx >= 0 ? filtered[state.selectedInvIdx] || null : null);
+  }
+
+  function updateInvDetails(item) {
+    const useBtn = document.getElementById("invUseBtn");
+    const eqBtn = document.getElementById("invEquipBtn");
+    if (!item) {
+      document.getElementById("invDetailName").textContent = "NO ITEM SELECTED";
+      document.getElementById("invDetailCat").textContent = "—";
+      document.getElementById("invDetailQty").textContent = "";
+      document.getElementById("invDetailDesc").textContent = "Select an item slot to inspect details, consume supplies, or equip gear onto the CHARACTER tab.";
+      useBtn.disabled = true;
+      eqBtn.disabled = true;
+      return;
+    }
+    document.getElementById("invDetailName").textContent = item.name.toUpperCase();
+    document.getElementById("invDetailCat").textContent = item.category;
+    document.getElementById("invDetailQty").textContent = `QTY  ${item.qty}`;
+    document.getElementById("invDetailDesc").textContent = item.description;
+    useBtn.disabled = !item.usable || item.qty <= 0;
+    eqBtn.disabled = !item.equipSlot;
+  }
+
+  document.querySelectorAll("#invFilters .ui-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#invFilters .ui-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.invFilter = btn.dataset.filter;
+      state.selectedInvIdx = -1;
+      renderInventory();
+    });
+  });
+
+  document.getElementById("invUseBtn").addEventListener("click", () => {
+    const filtered = state.inventory.filter((it) => state.invFilter === "ALL" || it.category === state.invFilter);
+    const item = filtered[state.selectedInvIdx];
+    if (!item || !item.usable || item.qty <= 0) return;
+    item.qty -= 1;
+    if (item.id === "food") state.stats.hp = Math.min(state.stats.maxHp, state.stats.hp + 45);
+    if (item.id === "mana") state.stats.mp = Math.min(state.stats.maxMp, state.stats.mp + 30);
+    if (!state.liveStatsMode) toggleLiveStats(true);
+    renderAttributes();
+    renderInventory();
+    showToast(`USED ${item.name.toUpperCase()}`);
+  });
+
+  document.getElementById("invEquipBtn").addEventListener("click", () => {
+    const filtered = state.inventory.filter((it) => state.invFilter === "ALL" || it.category === state.invFilter);
+    const item = filtered[state.selectedInvIdx];
+    if (!item || !item.equipSlot) return;
+    if (item.equipSlot === "weapon") state.equipped.weapon = item;
+    else if (item.equipSlot === "core") state.equipped.core = item;
+    else if (item.equipSlot === "attire") state.equipped.attire[item.slotIndex || 1] = item;
+    renderEquipSlots();
+    showToast(`EQUIPPED ${item.name.toUpperCase()}`);
+  });
+
+  function renderSkills() {
+    const list = document.getElementById("skillsList");
+    list.innerHTML = "";
+    state.skills.forEach((sk) => {
+      const b = document.createElement("button");
+      b.className = "skill-row-btn" + (sk.id === state.activeSkillId ? " active" : "");
+      b.innerHTML = `<span>${sk.name}</span><span style="font-size:10px;opacity:0.75;">${sk.id === state.selectedSkillId ? "ACTIVE" : ""}</span>`;
+      b.addEventListener("click", () => {
+        state.activeSkillId = sk.id;
+        renderSkills();
+      });
+      list.appendChild(b);
+    });
+    const cur = state.skills.find((s) => s.id === state.activeSkillId) || state.skills[0];
+    document.getElementById("skillName").textContent = cur.name;
+    document.getElementById("skillCat").textContent = cur.category;
+    document.getElementById("skillStats").textContent = `ENERGY ${cur.energy}  /  STAMINA ${cur.stamina}  /  CD ${cur.cd.toFixed(1)}s`;
+    document.getElementById("skillDesc").textContent = cur.description;
+  }
+
+  document.getElementById("skillSelectBtn").addEventListener("click", () => {
+    state.selectedSkillId = state.activeSkillId;
+    const cur = state.skills.find((s) => s.id === state.selectedSkillId);
+    renderSkills();
+    showToast(`SELECTED SKILL: ${cur.name}`);
+  });
+
+  function applyPrompts() {
+    const gp = state.promptMode === "gamepad";
+    document.getElementById("badgePrev").textContent = gp ? "LB" : "Q";
+    document.getElementById("badgeNext").textContent = gp ? "RB" : "E";
+    document.getElementById("badgeClose").textContent = gp ? "B" : "ESC";
+    document.getElementById("togglePromptBtn").textContent = gp ? "G · GLYPHS: GP" : "G · GLYPHS: KB";
+  }
+
+  function applyLevel500Loadout() {
+    state.equipped.weapon = state.inventory.find((i) => i.id === "gaia") || null;
+    state.equipped.core = state.inventory.find((i) => i.id === "core") || null;
+    state.equipped.attire = [
+      state.inventory.find((i) => i.id === "head_500") || null,
+      state.inventory.find((i) => i.id === "coat") || null,
+      state.inventory.find((i) => i.id === "hands_500") || null,
+      state.inventory.find((i) => i.id === "legs_500") || null,
+      state.inventory.find((i) => i.id === "boots") || null,
+    ];
+  }
+
+  function toggleLiveStats(force) {
+    state.liveStatsMode = typeof force === "boolean" ? force : !state.liveStatsMode;
+    const btn = document.getElementById("toggleStatsBtn");
+    btn.classList.toggle("on", state.liveStatsMode);
+    btn.textContent = state.liveStatsMode ? "L · MOCKUP (—)" : "L · LV. 500 STATS";
+    if (state.liveStatsMode) {
+      applyLevel500Loadout();
+      showToast("LOADED JASMINE LV. 500 + WAND CORE LV. 400");
+    } else {
+      state.equipped.weapon = null;
+      state.equipped.core = null;
+      state.equipped.attire = [null, null, null, null, null];
+      showToast("MOCKUP PLACEHOLDER MODE (—)");
+    }
+    renderAttributes();
+    renderEquipSlots();
+  }
+
+  function setMenuOpen(open) {
+    state.open = open;
+    document.getElementById("menuUI").classList.toggle("closed", !open);
+    document.getElementById("reopenOverlay").classList.toggle("visible", !open);
+    if (open) setTimeout(() => syncIndicator(false), 30);
+  }
+
+  function toggleIdleSpin() {
+    state.idleSpin = !state.idleSpin;
+    const btn = document.getElementById("toggleSpinBtn");
+    btn.classList.toggle("on", state.idleSpin);
+    btn.textContent = state.idleSpin ? "SPACE · SPIN: ON" : "SPACE · SPIN: OFF";
+    showToast(state.idleSpin ? "DAIS SPIN: ON" : "DAIS SPIN: PAUSED");
+  }
+
+  document.getElementById("closeBtn").addEventListener("click", () => setMenuOpen(false));
+  document.getElementById("reopenBtn").addEventListener("click", () => setMenuOpen(true));
+  document.getElementById("toggleSpinBtn").addEventListener("click", () => toggleIdleSpin());
+  document.getElementById("toggleStatsBtn").addEventListener("click", () => toggleLiveStats());
+  document.getElementById("togglePromptBtn").addEventListener("click", () => {
+    state.promptMode = state.promptMode === "gamepad" ? "keyboard" : "gamepad";
+    applyPrompts();
+  });
+
+  const dragArea = document.getElementById("dragRotateArea");
+  dragArea.addEventListener("pointerdown", (e) => {
+    state.dragging = true;
+    state.spinVelocity = 0;
+    state.lastDragX = e.clientX;
+    state.lastDragTime = performance.now();
+    dragArea.setPointerCapture(e.pointerId);
+  });
+  dragArea.addEventListener("pointermove", (e) => {
+    if (!state.dragging) return;
+    const now = performance.now();
+    const dt = Math.max(0.008, (now - state.lastDragTime) * 0.001);
+    const dx = e.clientX - state.lastDragX;
+    state.lastDragX = e.clientX;
+    state.lastDragTime = now;
+    const deltaYaw = dx * 0.015;
+    state.targetYaw += deltaYaw;
+    state.spinVelocity = Math.max(-6.0, Math.min(6.0, deltaYaw / dt));
+  });
+  dragArea.addEventListener("pointerup", () => (state.dragging = false));
+  dragArea.addEventListener("pointercancel", () => (state.dragging = false));
+  dragArea.addEventListener("wheel", (e) => {
+    if (!state.open || state.activeTab !== 0) return;
+    e.preventDefault();
+    const impulse = (e.deltaY + e.deltaX) * 0.004;
+    state.targetYaw += impulse;
+    state.spinVelocity = Math.max(-6.0, Math.min(6.0, impulse * 10));
+  }, { passive: false });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+      e.preventDefault();
+      toggleIdleSpin();
+      return;
+    }
+    if (e.key === "l" || e.key === "L") {
+      toggleLiveStats();
+      return;
+    }
+    if (e.key === "g" || e.key === "G") {
+      state.promptMode = state.promptMode === "gamepad" ? "keyboard" : "gamepad";
+      applyPrompts();
+      return;
+    }
+    if (state.promptMode !== "keyboard") {
+      state.promptMode = "keyboard";
+      applyPrompts();
+    }
+    if (!state.open) {
+      if (e.key === "Escape" || e.key === "Tab") {
+        e.preventDefault();
+        setMenuOpen(true);
+      }
+      return;
+    }
+    if (e.key === "q" || e.key === "Q" || (e.key === "Tab" && e.shiftKey)) {
+      e.preventDefault();
+      setTab(state.activeTab - 1);
+    } else if (e.key === "e" || e.key === "E" || e.key === "Tab") {
+      e.preventDefault();
+      setTab(state.activeTab + 1);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      setMenuOpen(false);
+    }
+  });
+
+  applyLevel500Loadout();
+  renderAttributes();
+  renderEquipSlots();
+  renderMap();
+  renderInventory();
+  renderSkills();
+  applyPrompts();
+  resizeFx();
+  const _statsBtn = document.getElementById("toggleStatsBtn");
+  if (_statsBtn) { _statsBtn.classList.add("on"); _statsBtn.textContent = "L · MOCKUP (—)"; }
+
+  // Expose live dais state & cover projection for the Three.js Jasmine character layer
+  window.__redmoonDais = {
+    getYaw: () => state.rotYaw,
+    getCoverRect: () => getCoverRect(),
+    getDaisAnchor: () => DAIS,
+    isCharacterVisible: () => state.open && state.activeTab === 0,
+    hasWandEquipped: () => !!(state.equipped.weapon && state.equipped.weapon.id === "gaia"),
+    setFacingOffset: (deg) => { state.charFacingDeg = deg; },
+    getFacingOffset: () => state.charFacingDeg || 0,
+  };
+
+  requestAnimationFrame(renderFx);
+  setTimeout(() => syncIndicator(false), 60);
+})();
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const charCanvas = document.getElementById("charCanvas");
+const renderer = new THREE.WebGLRenderer({ canvas: charCanvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.22;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = false;
+
+const scene = new THREE.Scene();
+const fovDeg = 32;
+const camera = new THREE.PerspectiveCamera(fovDeg, window.innerWidth / window.innerHeight, 0.1, 50);
+
+// Harbor-matched 3-point nocturnal lighting
+const hemi = new THREE.HemisphereLight(0x7490ba, 0x6b3c18, 1.35);
+scene.add(hemi);
+
+const moonKey = new THREE.DirectionalLight(0xaac4ef, 2.2);
+moonKey.position.set(-2.6, 3.8, 3.2);
+scene.add(moonKey);
+
+const redmoonRim = new THREE.DirectionalLight(0xe6453e, 2.6);
+redmoonRim.position.set(2.8, 2.6, -3.5);
+scene.add(redmoonRim);
+
+const daisUplightFront = new THREE.PointLight(0xffa438, 4.2, 6.5, 1.6);
+daisUplightFront.position.set(0, 0.22, 1.15);
+scene.add(daisUplightFront);
+
+const daisUplightBack = new THREE.PointLight(0xff9228, 2.8, 5.5, 1.6);
+daisUplightBack.position.set(0, 0.22, -1.15);
+scene.add(daisUplightBack);
+
+const turntable = new THREE.Group();
+scene.add(turntable);
+
+// Soft dark radial contact shadow on the stone top under Jasmine's feet
+const shadowCanvas = document.createElement("canvas");
+shadowCanvas.width = 128;
+shadowCanvas.height = 128;
+const sCtx = shadowCanvas.getContext("2d");
+const sGrad = sCtx.createRadialGradient(64, 64, 6, 64, 64, 60);
+sGrad.addColorStop(0, "rgba(0, 0, 0, 0.72)");
+sGrad.addColorStop(0.55, "rgba(0, 0, 0, 0.28)");
+sGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+sCtx.fillStyle = sGrad;
+sCtx.fillRect(0, 0, 128, 128);
+const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+const shadowPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.92, 0.92),
+  new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+);
+shadowPlane.rotation.x = -Math.PI / 2;
+shadowPlane.position.y = 0.004;
+turntable.add(shadowPlane);
+
+// Soft emerald-amber levitation aura ring on the stone top under floating Jasmine
+const auraCanvas = document.createElement("canvas");
+auraCanvas.width = 256;
+auraCanvas.height = 256;
+const aCtx = auraCanvas.getContext("2d");
+const aGrad = aCtx.createRadialGradient(128, 128, 12, 128, 128, 118);
+aGrad.addColorStop(0, "rgba(72, 245, 132, 0.34)");
+aGrad.addColorStop(0.55, "rgba(255, 178, 64, 0.16)");
+aGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+aCtx.fillStyle = aGrad;
+aCtx.fillRect(0, 0, 256, 256);
+aCtx.strokeStyle = "rgba(116, 255, 162, 0.38)";
+aCtx.lineWidth = 3;
+aCtx.beginPath();
+aCtx.arc(128, 128, 78, 0, Math.PI * 2);
+aCtx.stroke();
+const auraTex = new THREE.CanvasTexture(auraCanvas);
+const auraPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.18, 1.18),
+  new THREE.MeshBasicMaterial({ map: auraTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+auraPlane.rotation.x = -Math.PI / 2;
+auraPlane.position.y = 0.008;
+turntable.add(auraPlane);
+
+const TARGET_HEIGHT = 1.70;
+const HOVER_HEIGHT = 0.28;
+const HOVER_AMP = 0.055;
+const HOVER_SPEED = 1.65;
+let jasminePivot = null;
+let wandRoot = null;
+let wandCrystalLight = null;
+let jasmineScale = 1.0;
+let baseFacingRad = 0.0;
+
+// Helper: aim a bone so (childPos - bonePos) aligns with targetWorldDir (matches jasmine_gaia_pose.gd)
+function aimBoneWorld(bone, childBone, targetWorldDir, weight = 1.0) {
+  if (!bone || !childBone || !bone.parent) return;
+  bone.parent.updateWorldMatrix(true, false);
+  bone.updateWorldMatrix(true, false);
+  childBone.updateWorldMatrix(true, false);
+
+  const bPos = new THREE.Vector3();
+  const cPos = new THREE.Vector3();
+  bone.getWorldPosition(bPos);
+  childBone.getWorldPosition(cPos);
+
+  const currentDir = cPos.sub(bPos).normalize();
+  if (currentDir.lengthSq() < 0.001) return;
+
+  const target = targetWorldDir.clone().normalize();
+  const deltaWorld = new THREE.Quaternion().setFromUnitVectors(currentDir, target);
+  if (weight < 0.999) {
+    deltaWorld.slerp(new THREE.Quaternion(), 1.0 - weight);
+  }
+
+  const boneWorldQ = new THREE.Quaternion();
+  bone.getWorldQuaternion(boneWorldQ);
+  const newWorldQ = deltaWorld.multiply(boneWorldQ);
+
+  const parentWorldQ = new THREE.Quaternion();
+  bone.parent.getWorldQuaternion(parentWorldQ);
+  bone.quaternion.copy(parentWorldQ.invert().multiply(newWorldQ));
+  bone.updateMatrixWorld(true);
+}
+
+function getBoneMap(root) {
+  const map = {};
+  root.traverse((o) => {
+    if (o.name && /^bone_\d+$/.test(o.name)) map[o.name] = o;
+  });
+  return map;
+}
+
+function applyFloatingWandPose(model, pivot) {
+  const b = getBoneMap(model);
+  // Make sure character faces +Z before applying world-space aim vectors
+  pivot.updateMatrixWorld(true);
+
+  // Detect if right arm bone_7 is on +X or -X side so vectors match facing cleanly
+  if (b.bone_7 && b.bone_8) {
+    const p7 = new THREE.Vector3();
+    b.bone_7.getWorldPosition(p7);
+    const s = p7.x >= 0 ? 1.0 : -1.0;
+
+    // Right / Primary arm holding Wand of Gaia gracefully forward and slightly OUT to clear her face silhouette
+    aimBoneWorld(b.bone_7, b.bone_8, new THREE.Vector3(0.56 * s, -0.68, 0.47), 1.0);
+    aimBoneWorld(b.bone_8, b.bone_9, new THREE.Vector3(0.32 * s, 0.28, 0.90), 1.0);
+
+    // Firm closed grip on fingers & thumb around the leather handle
+    aimBoneWorld(b.bone_13, b.bone_14, new THREE.Vector3(0.05 * s, 0.35, 0.93), 0.92);
+    aimBoneWorld(b.bone_14, b.bone_15, new THREE.Vector3(-0.78 * s, -0.58, 0.24), 0.96);
+    aimBoneWorld(b.bone_10, b.bone_11, new THREE.Vector3(-0.65 * s, 0.42, 0.63), 0.88);
+    aimBoneWorld(b.bone_11, b.bone_12, new THREE.Vector3(-0.82 * s, -0.35, -0.45), 0.85);
+
+    // Left / Secondary arm poised gently outward in levitation balance
+    aimBoneWorld(b.bone_17, b.bone_18, new THREE.Vector3(-0.46 * s, -0.82, 0.16), 1.0);
+    aimBoneWorld(b.bone_18, b.bone_19, new THREE.Vector3(-0.32 * s, -0.56, 0.62), 1.0);
+
+    // Floating legs: one knee bent forward softly, opposite leg trailing downward
+    if (b.bone_26 && b.bone_27 && b.bone_28) {
+      aimBoneWorld(b.bone_26, b.bone_27, new THREE.Vector3(0.12 * s, -0.84, 0.44), 1.0);
+      aimBoneWorld(b.bone_27, b.bone_28, new THREE.Vector3(0.06 * s, -0.84, -0.48), 1.0);
+    }
+    if (b.bone_30 && b.bone_31 && b.bone_32) {
+      aimBoneWorld(b.bone_30, b.bone_31, new THREE.Vector3(-0.08 * s, -0.96, -0.10), 1.0);
+      aimBoneWorld(b.bone_31, b.bone_32, new THREE.Vector3(-0.05 * s, -0.92, -0.34), 1.0);
+    }
+  }
+  return b;
+}
+
+const loader = new GLTFLoader();
+let handBoneRef = null;
+let wandWorldGroup = null;
+
+function tryMountWandOnHand() {
+  if (!wandWorldGroup || !handBoneRef || !jasminePivot) return;
+  if (wandWorldGroup.parent === handBoneRef) return;
+
+  // Parent directly to bone_9, compensate Jasmine's model scale so wand is true 0.94 m!
+  handBoneRef.updateWorldMatrix(true, false);
+  const boneWorldScale = new THREE.Vector3();
+  handBoneRef.getWorldScale(boneWorldScale);
+  const invS = boneWorldScale.y > 0.0001 ? 1.0 / boneWorldScale.y : 1.0 / jasmineScale;
+  wandWorldGroup.scale.setScalar(invS);
+
+  // Align wand's +Y crystal axis cleanly upright with slight heroic forward/outward lean (~12°)
+  const handWorldQ = new THREE.Quaternion();
+  handBoneRef.getWorldQuaternion(handWorldQ);
+  const desiredWorldEuler = new THREE.Euler(THREE.MathUtils.degToRad(10), 0, THREE.MathUtils.degToRad(-12), "YXZ");
+  const desiredWorldQ = new THREE.Quaternion().setFromEuler(desiredWorldEuler);
+  wandWorldGroup.quaternion.copy(handWorldQ.invert().multiply(desiredWorldQ));
+  wandWorldGroup.position.set(0.0, 0.045 * invS, 0.03 * invS);
+
+  handBoneRef.add(wandWorldGroup);
+  wandRoot = wandWorldGroup;
+  console.log("[REDMOON] Attached Wand of Gaia to bone_9");
+}
+
+loader.load(
+  "godot_ready/assets/weapons/wand_of_gaia.glb",
+  (gltf) => {
+    const wandModel = gltf.scene;
+    wandModel.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m) => {
+          m.side = THREE.DoubleSide;
+          if (m.name && m.name.toLowerCase().includes("crystal")) {
+            m.emissiveIntensity = 1.65;
+          }
+          m.needsUpdate = true;
+        });
+      }
+    });
+    wandWorldGroup = new THREE.Group();
+    wandWorldGroup.add(wandModel);
+
+    // Emerald crystal glow lighting Jasmine's hand, arm, and face
+    wandCrystalLight = new THREE.PointLight(0x42f57b, 2.8, 3.6, 1.6);
+    wandCrystalLight.position.set(0, 0.54, 0.04);
+    wandWorldGroup.add(wandCrystalLight);
+
+    tryMountWandOnHand();
+  },
+  undefined,
+  (err) => console.error("[REDMOON] Failed to load Wand of Gaia GLB:", err)
+);
+
+loader.load(
+  "godot_ready/assets/characters/jasmine_v40_base.glb",
+  (gltf) => {
+    const model = gltf.scene;
+    model.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    const pivot = new THREE.Group();
+    jasmineScale = size.y > 0.01 ? TARGET_HEIGHT / size.y : 1.0;
+    model.scale.setScalar(jasmineScale);
+    model.position.set(-center.x * jasmineScale, -box.min.y * jasmineScale, -center.z * jasmineScale);
+
+    model.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m) => {
+          m.side = THREE.DoubleSide;
+          m.needsUpdate = true;
+        });
+      }
+    });
+
+    pivot.add(model);
+    pivot.rotation.y = baseFacingRad;
+    pivot.position.y = HOVER_HEIGHT;
+    turntable.add(pivot);
+    jasminePivot = pivot;
+
+    // Apply graceful floating levitation stance holding the wand
+    const bones = applyFloatingWandPose(model, pivot);
+    handBoneRef = bones.bone_9 || null;
+    tryMountWandOnHand();
+
+    console.log("[REDMOON] Loaded floating Jasmine v40:", { rawSize: size.toArray(), scale: +jasmineScale.toFixed(3), hasHand: !!handBoneRef });
+  },
+  undefined,
+  (err) => {
+    console.error("[REDMOON] Failed to load Jasmine GLB:", err);
+  }
+);
+
+function syncCamera() {
+  const cw = window.innerWidth;
+  const ch = window.innerHeight;
+  renderer.setSize(cw, ch, false);
+
+  const dais = window.__redmoonDais;
+  const cover = dais ? dais.getCoverRect() : { ox: 0, oy: 0, sw: cw, sh: ch };
+  const anchor = dais ? dais.getDaisAnchor() : { cx: 0.5027, cyTop: 0.7060 };
+
+  const feetX = cover.ox + anchor.cx * cover.sw;
+  const feetY = cover.oy + anchor.cyTop * cover.sh;
+
+  // Slightly taller framing so floating Jasmine + Wand of Gaia crown stay comfortably below tab bar
+  const desiredHeightPx = cover.sh * 0.41;
+  const midY = feetY - desiredHeightPx * 0.5;
+
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(fovDeg * 0.5));
+  const worldHeightVisible = TARGET_HEIGHT * (ch / Math.max(100, desiredHeightPx));
+  const camZ = (worldHeightVisible * 0.5) / tanHalf;
+
+  camera.aspect = cw / ch;
+  camera.position.set(0, TARGET_HEIGHT * 0.5, camZ);
+  camera.lookAt(0, TARGET_HEIGHT * 0.5, 0);
+
+  const offX = -(feetX - cw * 0.5);
+  const offY = -(midY - ch * 0.5);
+  camera.setViewOffset(cw, ch, offX, offY, cw, ch);
+  camera.updateProjectionMatrix();
+}
+
+window.addEventListener("resize", syncCamera);
+syncCamera();
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dais = window.__redmoonDais;
+  const visible = dais ? dais.isCharacterVisible() : true;
+  charCanvas.style.opacity = visible ? "1" : "0";
+  if (!visible) return;
+
+  if (dais) {
+    const extraDeg = dais.getFacingOffset ? dais.getFacingOffset() : 0;
+    turntable.rotation.y = dais.getYaw() + THREE.MathUtils.degToRad(extraDeg);
+  }
+  const t = now * 0.001;
+  daisUplightFront.intensity = 4.1 + Math.sin(t * 1.45) * 0.35;
+
+  const bob = Math.sin(t * HOVER_SPEED);
+  if (jasminePivot) {
+    jasminePivot.position.y = HOVER_HEIGHT + bob * HOVER_AMP;
+    jasminePivot.rotation.z = Math.sin(t * 0.9) * 0.012;
+  }
+  // Ground shadow softens/widens slightly as she floats higher
+  const shScale = 0.88 + bob * 0.10;
+  shadowPlane.scale.set(shScale, shScale, 1);
+  shadowPlane.material.opacity = 0.62 - bob * 0.14;
+  auraPlane.rotation.z = t * 0.35;
+  auraPlane.material.opacity = 0.85 + bob * 0.15;
+
+  if (wandRoot) {
+    const showWand = dais && dais.hasWandEquipped ? dais.hasWandEquipped() : true;
+    wandRoot.visible = showWand;
+    if (wandCrystalLight) {
+      wandCrystalLight.intensity = showWand ? (2.7 + Math.sin(t * 2.8) * 0.45) : 0;
+    }
+  }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

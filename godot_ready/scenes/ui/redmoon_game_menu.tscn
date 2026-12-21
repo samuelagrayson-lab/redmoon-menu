@@ -1,0 +1,1234 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/redmoon_game_menu.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://assets/ui/game_menu/redmoon_menu_theme.tres" id="2_theme"]
+[ext_resource type="FontVariation" path="res://assets/ui/game_menu/font_title.tres" id="3_font_title"]
+[ext_resource type="FontVariation" path="res://assets/ui/game_menu/font_header.tres" id="4_font_header"]
+[ext_resource type="FontVariation" path="res://assets/ui/game_menu/font_label.tres" id="5_font_label"]
+[ext_resource type="FontVariation" path="res://assets/ui/game_menu/font_value.tres" id="6_font_value"]
+[ext_resource type="Shader" path="res://shaders/ui/menu_vignette.gdshader" id="7_vignette"]
+[ext_resource type="Shader" path="res://shaders/ui/hairline_fade.gdshader" id="8_hairline"]
+[ext_resource type="Shader" path="res://shaders/ui/amber_tab_glow.gdshader" id="9_amber_glow"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_pedestal_stage.tscn" id="10_stage"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/equipment_slot.tscn" id="11_slot"]
+[ext_resource type="Texture2D" path="res://assets/ui/game_menu/menu_backdrop_luna_crossing.png" id="12_backdrop"]
+[ext_resource type="Shader" path="res://shaders/ui/dais_turntable_360.gdshader" id="13_dais_fx"]
+[ext_resource type="PackedScene" path="res://assets/characters/jasmine_v40_base.glb" id="14_jasmine"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("7_vignette")
+shader_parameter/tint_color = Color(0.018, 0.024, 0.036, 1)
+shader_parameter/top_height = 0.16
+shader_parameter/top_strength = 0.86
+shader_parameter/bottom_height = 0.11
+shader_parameter/bottom_strength = 0.84
+shader_parameter/left_width = 0.3
+shader_parameter/left_strength = 0.78
+shader_parameter/right_width = 0.22
+shader_parameter/right_strength = 0.76
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dais_fx"]
+shader = ExtResource("13_dais_fx")
+shader_parameter/dais_yaw = 0.0
+shader_parameter/dais_center_top = Vector2(0.5027, 0.706)
+shader_parameter/dais_radius_top = Vector2(0.186, 0.041)
+shader_parameter/ring_center = Vector2(0.5027, 0.7205)
+shader_parameter/ring_radius = Vector2(0.193, 0.0485)
+shader_parameter/ring_intensity = 1.25
+shader_parameter/back_rim_intensity = 0.72
+shader_parameter/ring_core_color = Color(1, 0.94, 0.72, 1)
+shader_parameter/ring_glow_color = Color(1, 0.58, 0.14, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hline"]
+shader = ExtResource("8_hairline")
+shader_parameter/line_color = Color(0.84, 0.82, 0.78, 0.28)
+shader_parameter/is_vertical = 0.0
+shader_parameter/fade_start = 0.04
+shader_parameter/fade_end = 0.04
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hline_soft"]
+shader = ExtResource("8_hairline")
+shader_parameter/line_color = Color(0.84, 0.82, 0.78, 0.18)
+shader_parameter/is_vertical = 0.0
+shader_parameter/fade_start = 0.02
+shader_parameter/fade_end = 0.02
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vline"]
+shader = ExtResource("8_hairline")
+shader_parameter/line_color = Color(0.84, 0.82, 0.78, 0.26)
+shader_parameter/is_vertical = 1.0
+shader_parameter/fade_start = 0.12
+shader_parameter/fade_end = 0.12
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vline_tab"]
+shader = ExtResource("8_hairline")
+shader_parameter/line_color = Color(0.84, 0.82, 0.78, 0.32)
+shader_parameter/is_vertical = 1.0
+shader_parameter/fade_start = 0.08
+shader_parameter/fade_end = 0.08
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_amber_tab"]
+shader = ExtResource("9_amber_glow")
+shader_parameter/core_color = Color(1, 0.91, 0.66, 1)
+shader_parameter/glow_color = Color(1, 0.61, 0.15, 0.92)
+shader_parameter/line_y = 0.56
+shader_parameter/core_thickness = 0.065
+shader_parameter/glow_spread = 0.28
+shader_parameter/pulse_speed = 1.4
+shader_parameter/pulse_amount = 0.05
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tab"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge_pill"]
+content_margin_left = 7.0
+content_margin_top = 2.0
+content_margin_right = 7.0
+content_margin_bottom = 2.0
+bg_color = Color(0.03, 0.036, 0.048, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8, 0.78, 0.73, 0.72)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge_round"]
+bg_color = Color(0.03, 0.036, 0.048, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8, 0.78, 0.73, 0.78)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_frame"]
+bg_color = Color(0.022, 0.028, 0.042, 0.68)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.8, 0.75, 0.24)
+
+[node name="RedmoonGameMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("1_menu")
+character_preview_scene = ExtResource("14_jasmine")
+composite_3d_character_over_backdrop = true
+
+[node name="MenuRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="BackdropLayer" type="Control" parent="MenuRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BackdropTextureRect" type="TextureRect" parent="MenuRoot/BackdropLayer"]
+material = SubResource("ShaderMaterial_dais_fx")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("12_backdrop")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="StageViewportContainer" type="SubViewportContainer" parent="MenuRoot/BackdropLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="StageViewport" type="SubViewport" parent="MenuRoot/BackdropLayer/StageViewportContainer"]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+msaa_3d = 1
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="MenuPedestalStage" parent="MenuRoot/BackdropLayer/StageViewportContainer/StageViewport" instance=ExtResource("10_stage")]
+
+[node name="EdgeVignette" type="ColorRect" parent="MenuRoot/BackdropLayer"]
+material = SubResource("ShaderMaterial_vignette")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DragRotateArea" type="Control" parent="MenuRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.26
+anchor_top = 0.15
+anchor_right = 0.82
+anchor_bottom = 0.92
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 13
+
+[node name="HeaderBar" type="Control" parent="MenuRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.078
+grow_horizontal = 2
+
+[node name="TitleRow" type="HBoxContainer" parent="MenuRoot/HeaderBar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.65
+anchor_bottom = 1.0
+offset_left = 36.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 0
+
+[node name="BrandLabel" type="Label" parent="MenuRoot/HeaderBar/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.91, 0.85, 1)
+theme_override_fonts/font = ExtResource("3_font_title")
+theme_override_font_sizes/font_size = 24
+text = "REDMOON"
+vertical_alignment = 1
+
+[node name="SlashLabel" type="Label" parent="MenuRoot/HeaderBar/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.58, 0.6, 0.85)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 20
+text = "/"
+vertical_alignment = 1
+
+[node name="LocationLabel" type="Label" parent="MenuRoot/HeaderBar/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.79, 0.95)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 13
+text = "LUNA CROSSING"
+vertical_alignment = 1
+
+[node name="HeaderRule" type="ColorRect" parent="MenuRoot/HeaderBar"]
+material = SubResource("ShaderMaterial_hline")
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -1.0
+offset_right = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="TabBar" type="Control" parent="MenuRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.078
+anchor_right = 1.0
+anchor_bottom = 0.148
+grow_horizontal = 2
+
+[node name="TabsRow" type="HBoxContainer" parent="MenuRoot/TabBar"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.2
+anchor_right = 0.8
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="TabCharacter" type="Button" parent="MenuRoot/TabBar/TabsRow"]
+layout_mode = 2
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.99, 0.88, 0.65, 1)
+theme_override_colors/font_focus_color = Color(0.99, 0.88, 0.65, 1)
+theme_override_colors/font_hover_color = Color(0.99, 0.88, 0.65, 1)
+theme_override_colors/font_pressed_color = Color(0.99, 0.88, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_tab")
+text = "CHARACTER"
+flat = true
+
+[node name="TabDiv1" type="ColorRect" parent="MenuRoot/TabBar/TabsRow"]
+material = SubResource("ShaderMaterial_vline_tab")
+custom_minimum_size = Vector2(1, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="TabMap" type="Button" parent="MenuRoot/TabBar/TabsRow"]
+layout_mode = 2
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.76, 0.75, 0.71, 0.76)
+theme_override_colors/font_focus_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_colors/font_hover_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_colors/font_pressed_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_tab")
+text = "MAP"
+flat = true
+
+[node name="TabDiv2" type="ColorRect" parent="MenuRoot/TabBar/TabsRow"]
+material = SubResource("ShaderMaterial_vline_tab")
+custom_minimum_size = Vector2(1, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="TabInventory" type="Button" parent="MenuRoot/TabBar/TabsRow"]
+layout_mode = 2
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.76, 0.75, 0.71, 0.76)
+theme_override_colors/font_focus_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_colors/font_hover_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_colors/font_pressed_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_tab")
+text = "INVENTORY"
+flat = true
+
+[node name="TabDiv3" type="ColorRect" parent="MenuRoot/TabBar/TabsRow"]
+material = SubResource("ShaderMaterial_vline_tab")
+custom_minimum_size = Vector2(1, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="TabSkills" type="Button" parent="MenuRoot/TabBar/TabsRow"]
+layout_mode = 2
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.76, 0.75, 0.71, 0.76)
+theme_override_colors/font_focus_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_colors/font_hover_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_colors/font_pressed_color = Color(0.98, 0.92, 0.78, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_tab")
+text = "SKILLS"
+flat = true
+
+[node name="TabBottomRule" type="ColorRect" parent="MenuRoot/TabBar"]
+material = SubResource("ShaderMaterial_hline")
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -1.0
+offset_right = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="ActiveTabIndicator" type="ColorRect" parent="MenuRoot/TabBar"]
+material = SubResource("ShaderMaterial_amber_tab")
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 280.0
+offset_top = -7.0
+offset_right = 440.0
+offset_bottom = 5.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="ContentArea" type="Control" parent="MenuRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.148
+anchor_right = 1.0
+anchor_bottom = 0.928
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CharacterPage" type="Control" parent="MenuRoot/ContentArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftPanel" type="Control" parent="MenuRoot/ContentArea/CharacterPage"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.035
+anchor_top = 0.08
+anchor_right = 0.228
+anchor_bottom = 0.88
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Layout" type="VBoxContainer" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 11
+
+[node name="AttributesHeaderRow" type="HBoxContainer" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="AttributesTitle" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/AttributesHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.93, 0.9, 0.85, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+text = "ATTRIBUTES"
+
+[node name="LevelLabel" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/AttributesHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.88, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 12
+text = "LV. 500"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="AttributesRule" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RowHealth" type="HBoxContainer" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowHealth"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.87, 0.85, 0.8, 0.96)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 14
+text = "HEALTH"
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowHealth"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 0.92)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RuleHealth" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.85, 0.83, 0.78, 0.16)
+
+[node name="RowEnergy" type="HBoxContainer" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowEnergy"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.87, 0.85, 0.8, 0.96)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 14
+text = "ENERGY"
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowEnergy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 0.92)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RuleEnergy" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.85, 0.83, 0.78, 0.16)
+
+[node name="RowStamina" type="HBoxContainer" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowStamina"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.87, 0.85, 0.8, 0.96)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 14
+text = "STAMINA"
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowStamina"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 0.92)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RuleStamina" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.85, 0.83, 0.78, 0.16)
+
+[node name="RowDamage" type="HBoxContainer" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowDamage"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.87, 0.85, 0.8, 0.96)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 14
+text = "DAMAGE"
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowDamage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 0.92)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RuleDamage" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.85, 0.83, 0.78, 0.16)
+
+[node name="RowDefense" type="HBoxContainer" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowDefense"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.87, 0.85, 0.8, 0.96)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 14
+text = "DEFENSE"
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/RowDefense"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 0.92)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RuleDefense" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.85, 0.83, 0.78, 0.16)
+
+[node name="SectionSpacer" type="Control" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="AttireTitle" type="Label" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.85, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+text = "ATTIRE"
+
+[node name="AttireSlotsRow" type="HBoxContainer" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AttireSlot0" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/AttireSlotsRow" instance=ExtResource("11_slot")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+slot_category = "attire"
+slot_index = 0
+slot_title = "Head"
+
+[node name="AttireSlot1" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/AttireSlotsRow" instance=ExtResource("11_slot")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+slot_category = "attire"
+slot_index = 1
+slot_title = "Outfit"
+
+[node name="AttireSlot2" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/AttireSlotsRow" instance=ExtResource("11_slot")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+slot_category = "attire"
+slot_index = 2
+slot_title = "Hands"
+
+[node name="AttireSlot3" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/AttireSlotsRow" instance=ExtResource("11_slot")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+slot_category = "attire"
+slot_index = 3
+slot_title = "Legs"
+
+[node name="AttireSlot4" parent="MenuRoot/ContentArea/CharacterPage/LeftPanel/Layout/AttireSlotsRow" instance=ExtResource("11_slot")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+slot_category = "attire"
+slot_index = 4
+slot_title = "Boots"
+
+[node name="LeftVerticalRule" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage"]
+material = SubResource("ShaderMaterial_vline")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.253
+anchor_top = 0.04
+anchor_right = 0.253
+anchor_bottom = 0.88
+offset_right = 1.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RightVerticalRule" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage"]
+material = SubResource("ShaderMaterial_vline")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.827
+anchor_top = 0.04
+anchor_right = 0.827
+anchor_bottom = 0.84
+offset_right = 1.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RightPanel" type="Control" parent="MenuRoot/ContentArea/CharacterPage"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.844
+anchor_top = 0.08
+anchor_right = 0.966
+anchor_bottom = 0.84
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Layout" type="VBoxContainer" parent="MenuRoot/ContentArea/CharacterPage/RightPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="WeaponTitle" type="Label" parent="MenuRoot/ContentArea/CharacterPage/RightPanel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.85, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+text = "WEAPON"
+horizontal_alignment = 0
+
+[node name="WeaponRule" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage/RightPanel/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WeaponCenter" type="CenterContainer" parent="MenuRoot/ContentArea/CharacterPage/RightPanel/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WeaponSlot" parent="MenuRoot/ContentArea/CharacterPage/RightPanel/Layout/WeaponCenter" instance=ExtResource("11_slot")]
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
+slot_category = "weapon"
+slot_index = 0
+slot_title = "Weapon"
+
+[node name="RightSpacer" type="Control" parent="MenuRoot/ContentArea/CharacterPage/RightPanel/Layout"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CoreTitle" type="Label" parent="MenuRoot/ContentArea/CharacterPage/RightPanel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.9, 0.85, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+text = "CORE"
+horizontal_alignment = 0
+
+[node name="CoreRule" type="ColorRect" parent="MenuRoot/ContentArea/CharacterPage/RightPanel/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CoreCenter" type="CenterContainer" parent="MenuRoot/ContentArea/CharacterPage/RightPanel/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CoreSlot" parent="MenuRoot/ContentArea/CharacterPage/RightPanel/Layout/CoreCenter" instance=ExtResource("11_slot")]
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
+slot_category = "core"
+slot_index = 0
+slot_title = "Core"
+
+[node name="MapPage" type="Control" parent="MenuRoot/ContentArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MapFrame" type="PanelContainer" parent="MenuRoot/ContentArea/MapPage"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.04
+anchor_top = 0.06
+anchor_right = 0.72
+anchor_bottom = 0.92
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_frame")
+
+[node name="MapContent" type="Control" parent="MenuRoot/ContentArea/MapPage/MapFrame"]
+layout_mode = 2
+
+[node name="MapTextureRect" type="TextureRect" parent="MenuRoot/ContentArea/MapPage/MapFrame/MapContent"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MapPlaceholder" type="Label" parent="MenuRoot/ContentArea/MapPage/MapFrame/MapContent"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.84, 0.82, 0.77, 0.65)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 15
+text = "LUNA CROSSING — MAP VIEW\nAssign map_texture in Inspector"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MapSidebar" type="PanelContainer" parent="MenuRoot/ContentArea/MapPage"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.75
+anchor_top = 0.06
+anchor_right = 0.96
+anchor_bottom = 0.92
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_frame")
+
+[node name="Layout" type="VBoxContainer" parent="MenuRoot/ContentArea/MapPage/MapSidebar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CurrentZoneTitle" type="Label" parent="MenuRoot/ContentArea/MapPage/MapSidebar/Layout"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 15
+text = "CURRENT REGION"
+
+[node name="Rule1" type="ColorRect" parent="MenuRoot/ContentArea/MapPage/MapSidebar/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+
+[node name="CurrentZoneValue" type="Label" parent="MenuRoot/ContentArea/MapPage/MapSidebar/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.66, 0.95)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 13
+text = "LUNA CROSSING"
+autowrap_mode = 3
+
+[node name="ObjectiveTitle" type="Label" parent="MenuRoot/ContentArea/MapPage/MapSidebar/Layout"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 15
+text = "ACTIVE OBJECTIVE"
+
+[node name="Rule2" type="ColorRect" parent="MenuRoot/ContentArea/MapPage/MapSidebar/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+
+[node name="ObjectiveValue" type="Label" parent="MenuRoot/ContentArea/MapPage/MapSidebar/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.82, 0.77, 0.88)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 13
+text = "No active objective tracked."
+autowrap_mode = 3
+
+[node name="LocationsTitle" type="Label" parent="MenuRoot/ContentArea/MapPage/MapSidebar/Layout"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 15
+text = "LANDMARKS"
+
+[node name="Rule3" type="ColorRect" parent="MenuRoot/ContentArea/MapPage/MapSidebar/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+
+[node name="LocationsList" type="VBoxContainer" parent="MenuRoot/ContentArea/MapPage/MapSidebar/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InventoryPage" type="Control" parent="MenuRoot/ContentArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="InventoryLeft" type="PanelContainer" parent="MenuRoot/ContentArea/InventoryPage"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.04
+anchor_top = 0.06
+anchor_right = 0.58
+anchor_bottom = 0.92
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_frame")
+
+[node name="Layout" type="VBoxContainer" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="InvHeader" type="Label" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft/Layout"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+text = "INVENTORY"
+
+[node name="InvRule" type="ColorRect" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+
+[node name="FilterRow" type="HBoxContainer" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FilterAll" type="Button" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft/Layout/FilterRow"]
+layout_mode = 2
+text = "ALL"
+
+[node name="FilterConsumables" type="Button" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft/Layout/FilterRow"]
+layout_mode = 2
+text = "CONSUMABLES"
+
+[node name="FilterGear" type="Button" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft/Layout/FilterRow"]
+layout_mode = 2
+text = "GEAR"
+
+[node name="FilterMaterials" type="Button" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft/Layout/FilterRow"]
+layout_mode = 2
+text = "MATERIALS"
+
+[node name="GridScroll" type="ScrollContainer" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="InventoryGrid" type="GridContainer" parent="MenuRoot/ContentArea/InventoryPage/InventoryLeft/Layout/GridScroll"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 6
+
+[node name="InventoryRight" type="PanelContainer" parent="MenuRoot/ContentArea/InventoryPage"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.64
+anchor_top = 0.06
+anchor_right = 0.96
+anchor_bottom = 0.92
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_frame")
+
+[node name="Layout" type="VBoxContainer" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DetailsHeader" type="Label" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight/Layout"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+text = "DETAILS"
+
+[node name="DetailsRule" type="ColorRect" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+
+[node name="DetailName" type="Label" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.9, 0.72, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+text = "NO ITEM SELECTED"
+
+[node name="DetailCategory" type="Label" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.74, 0.7, 0.8)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 12
+text = "—"
+
+[node name="DetailQty" type="Label" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.78, 0.92)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 13
+
+[node name="DetailDesc" type="Label" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 0.88)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 13
+text = "Select an item slot to inspect details, consume supplies, or equip gear."
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="UseButton" type="Button" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight/Layout/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "USE"
+
+[node name="EquipButton" type="Button" parent="MenuRoot/ContentArea/InventoryPage/InventoryRight/Layout/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "EQUIP"
+
+[node name="SkillsPage" type="Control" parent="MenuRoot/ContentArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SkillsLeft" type="PanelContainer" parent="MenuRoot/ContentArea/SkillsPage"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.04
+anchor_top = 0.06
+anchor_right = 0.52
+anchor_bottom = 0.92
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_frame")
+
+[node name="Layout" type="VBoxContainer" parent="MenuRoot/ContentArea/SkillsPage/SkillsLeft"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SkillsHeader" type="Label" parent="MenuRoot/ContentArea/SkillsPage/SkillsLeft/Layout"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+text = "SKILLS"
+
+[node name="SkillsRule" type="ColorRect" parent="MenuRoot/ContentArea/SkillsPage/SkillsLeft/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+
+[node name="SkillsScroll" type="ScrollContainer" parent="MenuRoot/ContentArea/SkillsPage/SkillsLeft/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SkillsList" type="VBoxContainer" parent="MenuRoot/ContentArea/SkillsPage/SkillsLeft/Layout/SkillsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SkillsRight" type="PanelContainer" parent="MenuRoot/ContentArea/SkillsPage"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.58
+anchor_top = 0.06
+anchor_right = 0.96
+anchor_bottom = 0.92
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_frame")
+
+[node name="Layout" type="VBoxContainer" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SkillDetailHeader" type="Label" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 16
+text = "SKILL DETAILS"
+
+[node name="SkillDetailRule" type="ColorRect" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
+material = SubResource("ShaderMaterial_hline_soft")
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+
+[node name="SkillName" type="Label" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.9, 0.72, 1)
+theme_override_fonts/font = ExtResource("4_font_header")
+theme_override_font_sizes/font_size = 18
+text = "STRIKE"
+
+[node name="SkillCategory" type="Label" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.74, 0.7, 0.8)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 12
+text = "MELEE / CORE"
+
+[node name="SkillStats" type="Label" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.78, 0.44, 0.92)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 13
+text = "ENERGY 0   /   STAMINA 12   /   CD 0.7s"
+
+[node name="SkillDesc" type="Label" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 0.88)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="SelectSkillButton" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
+layout_mode = 2
+text = "SELECT SKILL"
+
+[node name="FooterBar" type="Control" parent="MenuRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.928
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="FooterRule" type="ColorRect" parent="MenuRoot/FooterBar"]
+material = SubResource("ShaderMaterial_hline")
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_right = -24.0
+offset_bottom = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="PromptBar" type="HBoxContainer" parent="MenuRoot/FooterBar"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_right = -36.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="PrevTabBadge" type="PanelContainer" parent="MenuRoot/FooterBar/PromptBar"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge_pill")
+
+[node name="Label" type="Label" parent="MenuRoot/FooterBar/PromptBar/PrevTabBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.9, 0.85, 0.96)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 11
+text = "LB"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PromptSlash" type="Label" parent="MenuRoot/FooterBar/PromptBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.69, 0.66, 0.8)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 13
+text = "/"
+vertical_alignment = 1
+
+[node name="NextTabBadge" type="PanelContainer" parent="MenuRoot/FooterBar/PromptBar"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge_pill")
+
+[node name="Label" type="Label" parent="MenuRoot/FooterBar/PromptBar/NextTabBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.9, 0.85, 0.96)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 11
+text = "RB"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TabsPromptLabel" type="Label" parent="MenuRoot/FooterBar/PromptBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.86, 0.81, 0.94)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 12
+text = "TABS"
+vertical_alignment = 1
+
+[node name="FooterDivider" type="ColorRect" parent="MenuRoot/FooterBar/PromptBar"]
+material = SubResource("ShaderMaterial_vline_tab")
+custom_minimum_size = Vector2(1, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="CloseButtonPrompt" type="Button" parent="MenuRoot/FooterBar/PromptBar"]
+custom_minimum_size = Vector2(88, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_tab")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_tab")
+flat = true
+
+[node name="Row" type="HBoxContainer" parent="MenuRoot/FooterBar/PromptBar/CloseButtonPrompt"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CloseBadge" type="PanelContainer" parent="MenuRoot/FooterBar/PromptBar/CloseButtonPrompt/Row"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge_round")
+
+[node name="Label" type="Label" parent="MenuRoot/FooterBar/PromptBar/CloseButtonPrompt/Row/CloseBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.9, 0.85, 0.96)
+theme_override_fonts/font = ExtResource("6_font_value")
+theme_override_font_sizes/font_size = 11
+text = "B"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseLabel" type="Label" parent="MenuRoot/FooterBar/PromptBar/CloseButtonPrompt/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.86, 0.81, 0.94)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 12
+text = "CLOSE"
+vertical_alignment = 1

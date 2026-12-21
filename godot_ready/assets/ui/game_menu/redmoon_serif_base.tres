@@ -1,0 +1,6 @@
+[gd_resource type="SystemFont" format=3]
+
+[resource]
+font_names = PackedStringArray("Cinzel", "Cormorant Garamond", "Trajan Pro", "Palatino", "Baskerville", "Georgia", "Times New Roman")
+subpixel_positioning = 1
+multichannel_signed_distance_field = true

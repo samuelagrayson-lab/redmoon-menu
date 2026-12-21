@@ -1,0 +1,466 @@
+[gd_scene load_steps=39 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu_pedestal_stage.gd" id="1_stage"]
+[ext_resource type="PackedScene" path="res://assets/weapons/wand_of_gaia.glb" id="2_wand"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
+sky_top_color = Color(0.02, 0.028, 0.048, 1)
+sky_horizon_color = Color(0.055, 0.068, 0.095, 1)
+ground_bottom_color = Color(0.014, 0.018, 0.026, 1)
+ground_horizon_color = Color(0.036, 0.044, 0.062, 1)
+sun_angle_max = 8.0
+sun_curve = 0.05
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = SubResource("ProceduralSkyMaterial_night")
+
+[sub_resource type="Environment" id="Environment_harbor"]
+background_mode = 2
+sky = SubResource("Sky_night")
+ambient_light_source = 2
+ambient_light_color = Color(0.18, 0.24, 0.36, 1)
+ambient_light_energy = 0.62
+reflected_light_source = 2
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.65
+glow_strength = 0.72
+glow_bloom = 0.14
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_light_color = Color(0.035, 0.048, 0.072, 1)
+fog_light_energy = 0.45
+fog_density = 0.022
+fog_sky_affect = 0.25
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.05
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_stone"]
+noise_type = 2
+frequency = 0.045
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_stone_normal"]
+as_normal_map = true
+bump_strength = 5.5
+seamless = true
+noise = SubResource("FastNoiseLite_stone")
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_stone_rough"]
+seamless = true
+noise = SubResource("FastNoiseLite_stone")
+
+[sub_resource type="StandardMaterial3D" id="Mat_pedestal_stone"]
+albedo_color = Color(0.14, 0.145, 0.16, 1)
+metallic = 0.15
+roughness = 0.62
+roughness_texture = SubResource("NoiseTexture2D_stone_rough")
+normal_enabled = true
+normal_scale = 0.65
+normal_texture = SubResource("NoiseTexture2D_stone_normal")
+
+[sub_resource type="CylinderMesh" id="Mesh_pedestal_base"]
+top_radius = 1.28
+bottom_radius = 1.34
+height = 0.24
+radial_segments = 64
+
+[sub_resource type="CylinderMesh" id="Mesh_pedestal_cap"]
+top_radius = 1.24
+bottom_radius = 1.27
+height = 0.045
+radial_segments = 64
+
+[sub_resource type="StandardMaterial3D" id="Mat_amber_glow"]
+shading_mode = 0
+albedo_color = Color(1, 0.88, 0.54, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.14, 1)
+emission_energy_multiplier = 4.2
+
+[sub_resource type="TorusMesh" id="Mesh_amber_ring"]
+inner_radius = 1.265
+outer_radius = 1.335
+rings = 64
+ring_segments = 16
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_pier"]
+noise_type = 3
+frequency = 0.06
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_pier_normal"]
+as_normal_map = true
+bump_strength = 4.2
+seamless = true
+noise = SubResource("FastNoiseLite_pier")
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_pier_rough"]
+seamless = true
+noise = SubResource("FastNoiseLite_pier")
+
+[sub_resource type="StandardMaterial3D" id="Mat_wet_pier"]
+albedo_color = Color(0.085, 0.09, 0.105, 1)
+metallic = 0.18
+roughness = 0.26
+roughness_texture = SubResource("NoiseTexture2D_pier_rough")
+normal_enabled = true
+normal_scale = 0.55
+normal_texture = SubResource("NoiseTexture2D_pier_normal")
+uv1_scale = Vector3(5, 2.5, 1)
+
+[sub_resource type="PlaneMesh" id="Mesh_wet_pier"]
+size = Vector2(26, 10)
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.07, 0.072, 0.08, 1)
+metallic = 0.55
+roughness = 0.48
+
+[sub_resource type="CylinderMesh" id="Mesh_bollard_post"]
+top_radius = 0.18
+bottom_radius = 0.21
+height = 0.52
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="Mesh_bollard_cap"]
+top_radius = 0.25
+bottom_radius = 0.24
+height = 0.09
+radial_segments = 20
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_water"]
+noise_type = 1
+frequency = 0.09
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_water_normal"]
+as_normal_map = true
+bump_strength = 2.6
+seamless = true
+noise = SubResource("FastNoiseLite_water")
+
+[sub_resource type="StandardMaterial3D" id="Mat_harbor_water"]
+albedo_color = Color(0.025, 0.036, 0.054, 1)
+metallic = 0.45
+roughness = 0.12
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = SubResource("NoiseTexture2D_water_normal")
+uv1_scale = Vector3(18, 12, 1)
+
+[sub_resource type="PlaneMesh" id="Mesh_harbor_water"]
+size = Vector2(120, 80)
+
+[sub_resource type="StandardMaterial3D" id="Mat_seawall"]
+albedo_color = Color(0.075, 0.08, 0.095, 1)
+metallic = 0.08
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="Mesh_seawall_block"]
+size = Vector3(8, 6.2, 3.2)
+
+[sub_resource type="BoxMesh" id="Mesh_seawall_buttress"]
+size = Vector3(1.1, 6.6, 3.9)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall_lamp"]
+albedo_color = Color(1, 0.76, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.62, 0.22, 1)
+emission_energy_multiplier = 2.8
+
+[sub_resource type="BoxMesh" id="Mesh_wall_lamp"]
+size = Vector3(0.42, 0.22, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crane"]
+albedo_color = Color(0.035, 0.04, 0.05, 1)
+metallic = 0.45
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="Mesh_crane_pier"]
+size = Vector3(6.5, 1.4, 4.5)
+
+[sub_resource type="BoxMesh" id="Mesh_crane_tower"]
+size = Vector3(0.45, 5.2, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_crane_arm"]
+size = Vector3(4.8, 0.36, 0.32)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_moon"]
+noise_type = 1
+frequency = 0.08
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_moon"]
+seamless = true
+noise = SubResource("FastNoiseLite_moon")
+
+[sub_resource type="StandardMaterial3D" id="Mat_redmoon"]
+shading_mode = 0
+albedo_color = Color(0.82, 0.22, 0.22, 1)
+albedo_texture = SubResource("NoiseTexture2D_moon")
+
+[sub_resource type="SphereMesh" id="Mesh_redmoon"]
+radius = 1.65
+height = 3.3
+radial_segments = 48
+rings = 24
+
+[node name="MenuPedestalStage" type="Node3D"]
+script = ExtResource("1_stage")
+default_weapon_scene = ExtResource("2_wand")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_harbor")
+
+[node name="StageCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.997564, 0.069756, 0, -0.069756, 0.997564, 0, 1.48, 6.5)
+fov = 32.0
+near = 0.1
+far = 160.0
+
+[node name="PedestalGroup" type="Node3D" parent="."]
+
+[node name="SpinningDais" type="Node3D" parent="PedestalGroup"]
+
+[node name="PedestalBase" type="MeshInstance3D" parent="PedestalGroup/SpinningDais"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("Mesh_pedestal_base")
+surface_material_override/0 = SubResource("Mat_pedestal_stone")
+
+[node name="PedestalTopRim" type="MeshInstance3D" parent="PedestalGroup/SpinningDais"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132, 0)
+mesh = SubResource("Mesh_pedestal_cap")
+surface_material_override/0 = SubResource("Mat_pedestal_stone")
+
+[node name="AmberGlowRing" type="MeshInstance3D" parent="PedestalGroup/SpinningDais"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0)
+mesh = SubResource("Mesh_amber_ring")
+surface_material_override/0 = SubResource("Mat_amber_glow")
+
+[node name="CharacterMount" type="Node3D" parent="PedestalGroup/SpinningDais"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+
+[node name="RimLightFront" type="OmniLight3D" parent="PedestalGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 1.45)
+light_color = Color(1, 0.64, 0.24, 1)
+light_energy = 2.4
+omni_range = 6.5
+omni_attenuation = 1.4
+
+[node name="RimLightBack" type="OmniLight3D" parent="PedestalGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -1.45)
+light_color = Color(1, 0.62, 0.22, 1)
+light_energy = 2.0
+omni_range = 6.0
+omni_attenuation = 1.4
+
+[node name="RimLightLeft" type="OmniLight3D" parent="PedestalGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.14, 0)
+light_color = Color(1, 0.62, 0.22, 1)
+light_energy = 2.0
+omni_range = 6.0
+omni_attenuation = 1.4
+
+[node name="RimLightRight" type="OmniLight3D" parent="PedestalGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.14, 0)
+light_color = Color(1, 0.62, 0.22, 1)
+light_energy = 2.0
+omni_range = 6.0
+omni_attenuation = 1.4
+
+[node name="HarborEnvironment" type="Node3D" parent="."]
+
+[node name="WetPierDeck" type="MeshInstance3D" parent="HarborEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 2.5)
+mesh = SubResource("Mesh_wet_pier")
+surface_material_override/0 = SubResource("Mat_wet_pier")
+
+[node name="BollardLeft" type="Node3D" parent="HarborEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, -0.09, -1.95)
+
+[node name="Post" type="MeshInstance3D" parent="HarborEnvironment/BollardLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+mesh = SubResource("Mesh_bollard_post")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Cap" type="MeshInstance3D" parent="HarborEnvironment/BollardLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+mesh = SubResource("Mesh_bollard_cap")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="BollardRight" type="Node3D" parent="HarborEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, -0.09, -1.85)
+
+[node name="Post" type="MeshInstance3D" parent="HarborEnvironment/BollardRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+mesh = SubResource("Mesh_bollard_post")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Cap" type="MeshInstance3D" parent="HarborEnvironment/BollardRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+mesh = SubResource("Mesh_bollard_cap")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="HarborWater" type="MeshInstance3D" parent="HarborEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, -26)
+mesh = SubResource("Mesh_harbor_water")
+surface_material_override/0 = SubResource("Mat_harbor_water")
+
+[node name="FortifiedSeaWall" type="Node3D" parent="HarborEnvironment"]
+
+[node name="WallSeg0" type="Node3D" parent="HarborEnvironment/FortifiedSeaWall"]
+transform = Transform3D(0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, 0.422618, -11.8, 2.4, -7.2)
+
+[node name="Block" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg0"]
+mesh = SubResource("Mesh_seawall_block")
+surface_material_override/0 = SubResource("Mat_seawall")
+
+[node name="Buttress" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.2, 0)
+mesh = SubResource("Mesh_seawall_buttress")
+surface_material_override/0 = SubResource("Mat_seawall")
+
+[node name="Lamp" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -1.65, 1.65)
+mesh = SubResource("Mesh_wall_lamp")
+surface_material_override/0 = SubResource("Mat_wall_lamp")
+
+[node name="LampLight" type="OmniLight3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -1.6, 2.3)
+light_color = Color(1, 0.64, 0.25, 1)
+light_energy = 2.1
+omni_range = 7.5
+
+[node name="WallSeg1" type="Node3D" parent="HarborEnvironment/FortifiedSeaWall"]
+transform = Transform3D(0.559193, 0, 0.829038, 0, 1, 0, -0.829038, 0, 0.559193, -8.8, 2.3, -13.4)
+
+[node name="Block" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg1"]
+mesh = SubResource("Mesh_seawall_block")
+surface_material_override/0 = SubResource("Mat_seawall")
+
+[node name="Buttress" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.2, 0)
+mesh = SubResource("Mesh_seawall_buttress")
+surface_material_override/0 = SubResource("Mat_seawall")
+
+[node name="Lamp" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -1.65, 1.65)
+mesh = SubResource("Mesh_wall_lamp")
+surface_material_override/0 = SubResource("Mat_wall_lamp")
+
+[node name="LampLight" type="OmniLight3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -1.6, 2.3)
+light_color = Color(1, 0.64, 0.25, 1)
+light_energy = 1.9
+omni_range = 7.0
+
+[node name="WallSeg2" type="Node3D" parent="HarborEnvironment/FortifiedSeaWall"]
+transform = Transform3D(0.681998, 0, 0.731354, 0, 1, 0, -0.731354, 0, 0.681998, -4.6, 2.1, -18.8)
+
+[node name="Block" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg2"]
+mesh = SubResource("Mesh_seawall_block")
+surface_material_override/0 = SubResource("Mat_seawall")
+
+[node name="Buttress" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.2, 0)
+mesh = SubResource("Mesh_seawall_buttress")
+surface_material_override/0 = SubResource("Mat_seawall")
+
+[node name="Lamp" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -1.65, 1.65)
+mesh = SubResource("Mesh_wall_lamp")
+surface_material_override/0 = SubResource("Mat_wall_lamp")
+
+[node name="LampLight" type="OmniLight3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -1.6, 2.3)
+light_color = Color(1, 0.64, 0.25, 1)
+light_energy = 1.7
+omni_range = 7.0
+
+[node name="WallSeg3" type="Node3D" parent="HarborEnvironment/FortifiedSeaWall"]
+transform = Transform3D(0.798636, 0, 0.601815, 0, 1, 0, -0.601815, 0, 0.798636, 0.4, 1.9, -23.4)
+
+[node name="Block" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg3"]
+mesh = SubResource("Mesh_seawall_block")
+surface_material_override/0 = SubResource("Mat_seawall")
+
+[node name="Lamp" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -1.65, 1.65)
+mesh = SubResource("Mesh_wall_lamp")
+surface_material_override/0 = SubResource("Mat_wall_lamp")
+
+[node name="WallSeg4" type="Node3D" parent="HarborEnvironment/FortifiedSeaWall"]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 6.2, 1.7, -27.2)
+
+[node name="Block" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg4"]
+mesh = SubResource("Mesh_seawall_block")
+surface_material_override/0 = SubResource("Mat_seawall")
+
+[node name="Lamp" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -1.65, 1.65)
+mesh = SubResource("Mesh_wall_lamp")
+surface_material_override/0 = SubResource("Mat_wall_lamp")
+
+[node name="WallSeg5" type="Node3D" parent="HarborEnvironment/FortifiedSeaWall"]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 12.6, 1.5, -29.8)
+
+[node name="Block" type="MeshInstance3D" parent="HarborEnvironment/FortifiedSeaWall/WallSeg5"]
+mesh = SubResource("Mesh_seawall_block")
+surface_material_override/0 = SubResource("Mat_seawall")
+
+[node name="HarborCraneSilhouette" type="Node3D" parent="HarborEnvironment"]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 11.2, 0, -21.5)
+
+[node name="PierBlock" type="MeshInstance3D" parent="HarborEnvironment/HarborCraneSilhouette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("Mesh_crane_pier")
+surface_material_override/0 = SubResource("Mat_crane")
+
+[node name="Tower" type="MeshInstance3D" parent="HarborEnvironment/HarborCraneSilhouette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 3.1, 0)
+mesh = SubResource("Mesh_crane_tower")
+surface_material_override/0 = SubResource("Mat_crane")
+
+[node name="Arm" type="MeshInstance3D" parent="HarborEnvironment/HarborCraneSilhouette"]
+transform = Transform3D(0.984808, -0.173648, 0, 0.173648, 0.984808, 0, 0, 0, 1, -1.2, 5.4, 0)
+mesh = SubResource("Mesh_crane_arm")
+surface_material_override/0 = SubResource("Mat_crane")
+
+[node name="CraneLamp" type="OmniLight3D" parent="HarborEnvironment/HarborCraneSilhouette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.4, 1.6)
+light_color = Color(1, 0.66, 0.28, 1)
+light_energy = 1.6
+omni_range = 6.0
+
+[node name="RedMoon" type="MeshInstance3D" parent="HarborEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 7.6, -28)
+cast_shadow = 0
+mesh = SubResource("Mesh_redmoon")
+surface_material_override/0 = SubResource("Mat_redmoon")
+
+[node name="MoonHaloLight" type="OmniLight3D" parent="HarborEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 4.2, -20)
+light_color = Color(0.86, 0.2, 0.2, 1)
+light_energy = 3.2
+omni_range = 32.0
+
+[node name="CharacterLighting" type="Node3D" parent="."]
+
+[node name="NocturnalKey" type="DirectionalLight3D" parent="CharacterLighting"]
+transform = Transform3D(0.819152, 0.286788, -0.496732, 0, 0.866025, 0.5, 0.573576, -0.409576, 0.709406, -4, 6, 5)
+light_color = Color(0.68, 0.78, 0.96, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="RedmoonRim" type="DirectionalLight3D" parent="CharacterLighting"]
+transform = Transform3D(-0.906308, -0.145633, 0.396758, 0, 0.938793, 0.344482, -0.422618, 0.312207, -0.850836, 6, 5, -8)
+light_color = Color(0.88, 0.26, 0.24, 1)
+light_energy = 0.78
+
+[node name="AmberBounce" type="OmniLight3D" parent="CharacterLighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.9)
+light_color = Color(1, 0.68, 0.3, 1)
+light_energy = 1.2
+omni_range = 4.5
