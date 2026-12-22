@@ -19,6 +19,8 @@ Per Akyii's Dec 10 rule, every asset records who built it and what was used:
 | Asset | Built by | Made with |
 |---|---|---|
 | `reference/menu_concept_reference.jpg` | Provided by Akyii | Uploaded game menu mockup reference (1500 × 845 JPEG) |
+| `assets/ui/game_menu/luna_crossing_map.png` | Copied from `01 Luna Crossing/01 Full Map/MAP.png` | Real Luna Crossing island map with white studio background stripped to transparent PNG via Swift CoreGraphics |
+| `scripts/ui/redmoon_loadout_data.gd` | Antigravity (Dec 22) | Hand-written Godot 4 `Resource` class implementing REDMOON's Lv. 500 scaling formula, 5-slot attire, Wand Core Lv. 400, quickbar, and `ConfigFile` persistence |
 | `assets/characters/jasmine_v40_base.glb` | Copied unchanged from `05 Godot Art Source/assets/characters/custom/` | Canonical Jasmine v40 glTF 2.0 base character model with embedded PBR textures |
 | `assets/weapons/wand_of_gaia.glb` | Copied unchanged from `03 Wand of Gaia/Wand of Gaia - Ready for Claude/` | Game-ready green-crystal Wand of Gaia glTF 2.0 (`0.94 m`, grip origin `(0,0,0)`, emissive crystal) |
 | `assets/ui/game_menu/icons/*.png` | Antigravity (Dec 21) | `wand_of_gaia_icon.png` (clean cutout from `source_reference_front.png` via Swift CoreGraphics) + `wand_core_icon.png` + 5 engraved Lv. 500 attire slot icons |
@@ -34,6 +36,8 @@ Per Akyii's Dec 10 rule, every asset records who built it and what was used:
 
 | File (inside `godot_ready/`) | Target path in REDMOON |
 |---|---|
+| `assets/ui/game_menu/luna_crossing_map.png` | `res://assets/ui/game_menu/luna_crossing_map.png` |
+| `scripts/ui/redmoon_loadout_data.gd` | `res://scripts/ui/redmoon_loadout_data.gd` |
 | `assets/characters/jasmine_v40_base.glb` | `res://assets/characters/jasmine_v40_base.glb` |
 | `assets/weapons/wand_of_gaia.glb` | `res://assets/weapons/wand_of_gaia.glb` |
 | `assets/ui/game_menu/icons/*.png` | `res://assets/ui/game_menu/icons/*.png` |
@@ -107,9 +111,12 @@ $RedmoonGameMenu.set_character_scene(preload("res://assets/characters/custom/jas
 ```
 
 ## Controls
+- **Open / Close menu:** **`I`** (or `ui_menu` / gamepad **Back/Select**) opens; **`Esc`**, gamepad **`B`**, or clicking **`CLOSE`** closes (consumes `Esc` cleanly in `_input` so `game_menus.gd` Options never pops open simultaneously).
+- **HUD & `main.tscn` coordination:** Instances on `layer = 105` (above `HUD`, below `game_menus.gd` at `layer = 110`). Automatically starts closed and pauses the tree when `../Player` exists (`auto_close_when_player_present = true`), and hides/restores sibling `../HUD` while open.
 - **Switch tabs:** `LB` / `RB` (gamepad), `Q` / `E` or `Tab` / `Shift+Tab` (keyboard), or click a tab header.
-- **Close menu:** `B` (gamepad), `Esc` (keyboard), or click `CLOSE` in the bottom-right footer.
-- **Rotate dais / character preview:** The dais spins smoothly on its own (press **`Space`** to pause/resume), or left-click and drag across the open center area on the `CHARACTER` tab to spin manually.
+- **Rotate dais / Jasmine:** Idle spin runs automatically (press **`Space`** to pause/resume); drag left/right with mouse or use **gamepad right stick** (`JOY_AXIS_RIGHT_X`).
+- **Map zoom & pan:** Mouse wheel zooms (`1.0x–3.0x`), left-drag pans, and `PlayerPin` tracks `../Player.global_position` inside `map_world_bounds`.
+- **Quickbar & persistence:** Click slots **`1`–`8`** on the `SKILLS` tab to bind the selected skill to `player.quickbar` and save to `user://redmoon_loadout.cfg` via `RedmoonLoadoutData`.
 
 ## Optional: Upgrade to Cinzel Font
 `redmoon_serif_base.tres` is a `SystemFont` that prefers **Cinzel**, **Cormorant Garamond**, and **Trajan Pro**, falling back cleanly to **Palatino**, **Baskerville**, **Georgia**, or **Times New Roman** on macOS/Windows/Linux. For 100% identical letterforms across every platform:
@@ -118,10 +125,9 @@ $RedmoonGameMenu.set_character_scene(preload("res://assets/characters/custom/jas
 3. Point `base_font` in `font_title.tres`, `font_header.tres`, `font_label.tres`, and `font_value.tres` to that `.ttf`.
 
 ## Verification Note
-Godot 4.7.2 is linked to `/Volumes/AKYII SSD/AKYII Work/Applications/Godot 4.7.2.app`, which was **not mounted** during authoring, so the scenes could not be run live inside Godot here. All `.tscn`, `.tres`, `.gd`, and `.gdshader` files were statically validated for:
-- Godot 4 `format=3` headers, accurate `load_steps`, zero unresolved `ExtResource`/`SubResource` IDs, and valid `res://` paths.
-- Valid GDScript 4 annotations (`@export`, `@onready`), balanced delimiters, no deprecated Godot 3 syntax, and 100% exact node-path matches between `.gd` scripts and `.tscn` node trees.
-- Valid `canvas_item` shader syntax and exact `shader_parameter/*` ↔ `uniform` matches.
-- Non-overlapping layout anchor geometry at `1280 × 720` and `1920 × 1080`.
-
-On first open in Godot 4.7.2, check the **Output** panel and fine-tune the `MenuPedestalStage` camera angle or lighting if desired.
+Verified live in **Godot 4.7.2 Forward+ (Metal 4.0, Apple M4)**:
+- Full headless `--import --quit` passed cleanly (exit code `0`) across all PNG textures, GLBs, shaders, scenes, and GDScripts (`RedmoonLoadoutData` registered cleanly).
+- All 4 tabs (`CHARACTER`, `MAP`, `INVENTORY`, `SKILLS`) rendered and visually inspected via live Forward+ screenshot capture (`1280×720`) with **0 script/shader/import errors**:
+  - `CHARACTER`: floating Jasmine (`jasmine_v40_base.glb`), upright `wand_of_gaia.glb` with subtle emerald crystal kiss, spinning 360° amber dais shader, `ATTRIBUTES LV. 500`, 5 `ATTIRE` icons, `WEAPON` (`Wand of Gaia LV 500`), `CORE` (`Wand Core LV 400`).
+  - `MAP`: transparent-cutout `luna_crossing_map.png` over dark harbor frame with Central Plaza player pin.
+  - `INVENTORY` & `SKILLS`: padded dark-obsidian frames, icon grid, `USE`/`EQUIP`, and quickbar slots `1`–`8`.

@@ -227,14 +227,19 @@ func _apply_floating_pose_and_wand(node: Node3D, model_scale: float) -> void:
 		return
 	var inv_s := 1.0 / maxf(model_scale, 0.001)
 	wand_inst.scale = Vector3(inv_s, inv_s, inv_s)
-	wand_inst.position = Vector3(0.0, 0.045 * inv_s, 0.03 * inv_s)
-	wand_inst.rotation = Vector3(deg_to_rad(10.0), 0.0, deg_to_rad(-12.0))
+	wand_inst.position = Vector3(0.0, 0.03 * inv_s, 0.015 * inv_s)
+
+	# Compute exact upright world orientation inside bone_9 (matches Three.js preview)
+	var hand_basis := skel.get_bone_global_pose(skel.find_bone("bone_9")).basis.orthonormalized()
+	var desired_world := Basis.from_euler(Vector3(deg_to_rad(8.0), 0.0, deg_to_rad(-10.0)))
+	wand_inst.basis = (hand_basis.inverse() * desired_world).scaled(Vector3(inv_s, inv_s, inv_s))
 
 	var crystal_light := OmniLight3D.new()
 	crystal_light.position = Vector3(0.0, 0.54, 0.04)
-	crystal_light.light_color = Color(0.26, 0.96, 0.48, 1.0)
-	crystal_light.light_energy = 1.65
-	crystal_light.omni_range = 3.2
+	crystal_light.light_color = Color(0.32, 0.96, 0.54, 1.0)
+	crystal_light.light_energy = 0.52
+	crystal_light.omni_range = 1.65
+	crystal_light.omni_attenuation = 1.8
 	wand_inst.add_child(crystal_light)
 
 	socket.add_child(wand_inst)

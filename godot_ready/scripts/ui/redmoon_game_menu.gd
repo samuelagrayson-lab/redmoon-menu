@@ -24,14 +24,9 @@ const TAB_NAMES: Array[String] = ["CHARACTER", "MAP", "INVENTORY", "SKILLS"]
 const ATTR_KEYS: Array[String] = ["health", "energy", "stamina", "damage", "defense"]
 const COLOR_TAB_ACTIVE := Color(0.99, 0.88, 0.65, 1.0)
 const COLOR_TAB_INACTIVE := Color(0.76, 0.75, 0.71, 0.76)
+const LoadoutDataScript = preload("res://scripts/ui/redmoon_loadout_data.gd")
 const DEFAULT_BACKDROP_TEX: Texture2D = preload("res://assets/ui/game_menu/menu_backdrop_luna_crossing.png")
-const ICON_WAND_GAIA: Texture2D = preload("res://assets/ui/game_menu/icons/wand_of_gaia_icon.png")
-const ICON_WAND_CORE: Texture2D = preload("res://assets/ui/game_menu/icons/wand_core_icon.png")
-const ICON_ATTIRE_HEAD: Texture2D = preload("res://assets/ui/game_menu/icons/attire_head_icon.png")
-const ICON_ATTIRE_OUTFIT: Texture2D = preload("res://assets/ui/game_menu/icons/attire_outfit_icon.png")
-const ICON_ATTIRE_HANDS: Texture2D = preload("res://assets/ui/game_menu/icons/attire_hands_icon.png")
-const ICON_ATTIRE_LEGS: Texture2D = preload("res://assets/ui/game_menu/icons/attire_legs_icon.png")
-const ICON_ATTIRE_BOOTS: Texture2D = preload("res://assets/ui/game_menu/icons/attire_boots_icon.png")
+const DEFAULT_MAP_TEX: Texture2D = preload("res://assets/ui/game_menu/luna_crossing_map.png")
 
 const DEFAULT_SKILLS: Array[Dictionary] = [
 	{
@@ -99,10 +94,14 @@ const DEFAULT_SKILLS: Array[Dictionary] = [
 @export var character_preview_scene: PackedScene
 @export var prompt_mode: PromptMode = PromptMode.AUTO
 @export var start_open: bool = true
+@export var auto_close_when_player_present: bool = true
 @export var auto_bind_player: bool = true
 @export var player_node_path: NodePath
 @export var pause_tree_when_open: bool = false
+@export var open_menu_key: Key = KEY_I
 @export var toggle_action: StringName = &"ui_cancel"
+@export var map_world_bounds: Rect2 = Rect2(-220.0, -220.0, 440.0, 440.0)
+@export var persist_loadout: bool = true
 @export var drag_rotate_sensitivity: float = 0.01
 @export var dais_idle_spin: bool = true
 @export var dais_spin_speed: float = 0.55
@@ -115,6 +114,7 @@ var _active_tab_index: int = 0
 var _tab_tween: Tween
 var _previous_pause_state: bool = false
 var _previous_mouse_mode: int = Input.MOUSE_MODE_VISIBLE
+var _previous_hud_visible: bool = true
 var _using_gamepad: bool = true
 var _is_dragging_stage: bool = false
 var _last_drag_x: float = 0.0
@@ -122,6 +122,9 @@ var _dais_yaw: float = 0.0
 var _dais_target_yaw: float = 0.0
 var _dais_drag_velocity: float = 0.0
 var _bound_player: Node = null
+var _sibling_hud: CanvasLayer = null
+var _sibling_game_menus: Node = null
+var _loadout: Resource = null
 var _selected_slot: Button = null
 var _inventory_items: Array[Dictionary] = []
 var _inventory_filter: String = "ALL"
@@ -130,6 +133,10 @@ var _inventory_slots: Array[Button] = []
 var _skills_data: Array[Dictionary] = []
 var _selected_skill_data: Dictionary = {}
 var _skill_buttons: Array[Button] = []
+var _map_zoom: float = 1.0
+var _map_pan: Vector2 = Vector2.ZERO
+var _is_panning_map: bool = false
+var _last_map_drag: Vector2 = Vector2.ZERO
 
 @onready var _menu_root: Control = $MenuRoot
 @onready var _stage_viewport_container: SubViewportContainer = $MenuRoot/BackdropLayer/StageViewportContainer
@@ -176,7 +183,9 @@ var _skill_buttons: Array[Button] = []
 @onready var _weapon_slot: Button = $MenuRoot/ContentArea/CharacterPage/RightPanel/Layout/WeaponCenter/WeaponSlot
 @onready var _core_slot: Button = $MenuRoot/ContentArea/CharacterPage/RightPanel/Layout/CoreCenter/CoreSlot
 
+@onready var _map_content: Control = $MenuRoot/ContentArea/MapPage/MapFrame/MapContent
 @onready var _map_texture_rect: TextureRect = $MenuRoot/ContentArea/MapPage/MapFrame/MapContent/MapTextureRect
+@onready var _map_player_pin: Panel = $MenuRoot/ContentArea/MapPage/MapFrame/MapContent/PlayerPin
 @onready var _map_placeholder: Label = $MenuRoot/ContentArea/MapPage/MapFrame/MapContent/MapPlaceholder
 @onready var _map_zone_value: Label = $MenuRoot/ContentArea/MapPage/MapSidebar/Layout/CurrentZoneValue
 @onready var _map_objective_value: Label = $MenuRoot/ContentArea/MapPage/MapSidebar/Layout/ObjectiveValue
@@ -199,6 +208,16 @@ var _skill_buttons: Array[Button] = []
 @onready var _skill_detail_category: Label = $MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/SkillCategory
 @onready var _skill_detail_stats: Label = $MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/SkillStats
 @onready var _skill_detail_desc: Label = $MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/SkillDesc
+@onready var _quickbar_buttons: Array[Button] = [
+	$MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow/QB1,
+	$MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow/QB2,
+	$MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow/QB3,
+	$MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow/QB4,
+	$MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow/QB5,
+	$MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow/QB6,
+	$MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow/QB7,
+	$MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow/QB8,
+]
 @onready var _skill_select_button: Button = $MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/SelectSkillButton
 
 @onready var _prev_badge_label: Label = $MenuRoot/FooterBar/PromptBar/PrevTabBadge/Label
@@ -220,22 +239,39 @@ func _ready() -> void:
 	_connect_inventory_controls()
 	_skills_data = DEFAULT_SKILLS.duplicate(true)
 	_rebuild_skills_list()
+	_connect_quickbar_buttons()
 	_skill_select_button.pressed.connect(_on_select_skill_pressed)
 	_close_button.pressed.connect(close_menu)
 	_drag_rotate_area.gui_input.connect(_on_drag_rotate_gui_input)
+	_map_content.gui_input.connect(_on_map_gui_input)
 	get_viewport().size_changed.connect(_sync_indicator_deferred)
+	get_viewport().size_changed.connect(_update_map_pin)
 
 	if character_preview_scene != null:
 		set_character_scene(character_preview_scene)
 
+	_sibling_hud = get_node_or_null("../HUD") as CanvasLayer
+	_sibling_game_menus = get_node_or_null("../GameMenus")
+
 	if auto_bind_player:
 		_try_bind_player()
 
-	_apply_default_level_500_loadout()
+	_loadout = LoadoutDataScript.create_default_level_500()
+	if persist_loadout:
+		_loadout.call("load_from_file")
+	_apply_loadout_to_ui()
+	_wire_focus_neighbors()
+	set_map_info(location_subtitle, "Meet Nia near the Central Plaza fountain or inspect the Harbor Piers.")
 	set_active_tab(0, false)
 	call_deferred("_sync_indicator_immediate")
+	call_deferred("_update_map_pin")
 
-	if start_open:
+	var should_open := start_open
+	if _bound_player != null and auto_close_when_player_present:
+		should_open = false
+		pause_tree_when_open = true
+
+	if should_open:
 		_is_open = true
 		_menu_root.visible = true
 		_refresh_from_player_if_bound()
@@ -244,28 +280,61 @@ func _ready() -> void:
 		_menu_root.visible = false
 
 
-func _apply_default_level_500_loadout() -> void:
+func _apply_loadout_to_ui() -> void:
+	if _loadout == null:
+		return
+	var stats: Dictionary = _loadout.call("compute_total_attributes", _bound_player)
 	if is_instance_valid(_level_label):
-		_level_label.text = "LV. 500"
+		_level_label.text = "LV. %d" % int(stats.get("level", 500))
 	set_attributes({
-		"health": "7,480",
-		"energy": "3,790",
-		"stamina": "1,250",
-		"damage": "2,184",
-		"defense": "1,640",
+		"health": LoadoutDataScript.format_commas(int(stats.get("health", 0))),
+		"energy": LoadoutDataScript.format_commas(int(stats.get("energy", 0))),
+		"stamina": LoadoutDataScript.format_commas(int(stats.get("stamina", 0))),
+		"damage": LoadoutDataScript.format_commas(int(stats.get("damage", 0))),
+		"defense": LoadoutDataScript.format_commas(int(stats.get("defense", 0))),
 	})
-	set_attire_slot(0, {"name": "Lunar Circlet", "badge": "500", "category": "GEAR", "equip_slot": "attire", "slot_index": 0, "icon": ICON_ATTIRE_HEAD, "description": "Lv. 500 Headgear (+260 DEF, +220 HP). Focuses nocturnal lunar resonance."})
-	set_attire_slot(1, {"name": "Thornmoon Bodice", "badge": "500", "category": "GEAR", "equip_slot": "attire", "slot_index": 1, "icon": ICON_ATTIRE_OUTFIT, "description": "Lv. 500 Outfit (+480 DEF, +480 HP). Tailored armor-weave worn in Luna Crossing."})
-	set_attire_slot(2, {"name": "Gaia Bracers", "badge": "500", "category": "GEAR", "equip_slot": "attire", "slot_index": 2, "icon": ICON_ATTIRE_HANDS, "description": "Lv. 500 Bracers (+280 DEF, +240 STAM). Stabilizes staff grip during high-energy casts."})
-	set_attire_slot(3, {"name": "Thornmoon Belt & Skirt", "badge": "500", "category": "GEAR", "equip_slot": "attire", "slot_index": 3, "icon": ICON_ATTIRE_LEGS, "description": "Lv. 500 Legs (+340 DEF, +342 HP). Reinforced filigree waist belt and pleated panels."})
-	set_attire_slot(4, {"name": "Basalt Strider Boots", "badge": "500", "category": "GEAR", "equip_slot": "attire", "slot_index": 4, "icon": ICON_ATTIRE_BOOTS, "description": "Lv. 500 Boots (+280 DEF, +300 STAM). Grounded treads etched with levitation runes."})
-	set_weapon_slot({"name": "Wand of Gaia", "badge": "LV 500", "category": "GEAR", "equip_slot": "weapon", "icon": ICON_WAND_GAIA, "description": "Relic emerald crystal staff (+520 DMG). Channels Gaia energy for levitation and arcane volleys."})
-	set_core_slot({"name": "Wand Core", "badge": "LV 400", "category": "GEAR", "equip_slot": "core", "icon": ICON_WAND_CORE, "description": "Level 400 radiant emerald-and-gold Gaia core (+650 DMG, +1,200 Energy)."})
+	var attire: Array = _loadout.get("attire_slots")
+	for i in _attire_slots.size():
+		if i < attire.size() and attire[i] is Dictionary and not (attire[i] as Dictionary).is_empty():
+			set_attire_slot(i, attire[i])
+		else:
+			clear_attire_slot(i)
+	var weapon_dict: Dictionary = _loadout.get("weapon_slot")
+	if not weapon_dict.is_empty():
+		set_weapon_slot(weapon_dict)
+	else:
+		_weapon_slot.call("clear_item")
+	var core_dict: Dictionary = _loadout.get("core_slot")
+	if not core_dict.is_empty():
+		set_core_slot(core_dict)
+	else:
+		_core_slot.call("clear_item")
+	var inv_arr: Array = _loadout.get("inventory_items")
+	var typed_inv: Array[Dictionary] = []
+	for item in inv_arr:
+		if item is Dictionary:
+			typed_inv.append(item)
+	set_inventory_items(typed_inv)
+	_sync_3d_wand_visibility()
+	_refresh_quickbar_buttons()
+
+
+func _sync_3d_wand_visibility() -> void:
+	if _stage_node == null or not _stage_node.has_method("set_equipped_weapon_visible"):
+		return
+	var weapon_dict: Dictionary = _loadout.get("weapon_slot") if _loadout != null else {}
+	var has_gaia := str(weapon_dict.get("id", "")) == "wand_of_gaia" or str(weapon_dict.get("name", "")) == "Wand of Gaia"
+	_stage_node.call("set_equipped_weapon_visible", has_gaia)
 
 
 func _process(delta: float) -> void:
 	if not _is_open:
 		return
+	# Right-stick gamepad rotation for the 360° dais and floating Jasmine
+	if _active_tab_index == 0 and not _is_dragging_stage:
+		var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+		if absf(rx) > 0.18:
+			_dais_target_yaw += rx * 2.4 * delta
 	if not _is_dragging_stage:
 		if absf(_dais_drag_velocity) > 0.01:
 			_dais_target_yaw += _dais_drag_velocity * delta
@@ -285,6 +354,18 @@ func _process(delta: float) -> void:
 			_stage_node.call("set_dais_yaw", _dais_yaw)
 
 
+func _input(event: InputEvent) -> void:
+	if not _is_open:
+		return
+	# Consume ESC / B in _input so game_menus.gd (Options panel) never opens simultaneously
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		close_menu()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:
+		close_menu()
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if prompt_mode == PromptMode.AUTO:
 		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
@@ -297,7 +378,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				_apply_prompt_badges()
 
 	if not _is_open:
+		if _is_sibling_options_open():
+			return
 		if InputMap.has_action(&"ui_menu") and event.is_action_pressed(&"ui_menu"):
+			open_menu()
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and event.pressed and not event.echo and event.keycode == open_menu_key:
+			open_menu()
+			get_viewport().set_input_as_handled()
+		elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK:
 			open_menu()
 			get_viewport().set_input_as_handled()
 		return
@@ -355,12 +444,20 @@ func open_menu(tab_index: int = -1) -> void:
 	_is_open = true
 	_previous_pause_state = get_tree().paused
 	_previous_mouse_mode = Input.mouse_mode
+	if _sibling_hud != null and is_instance_valid(_sibling_hud):
+		_previous_hud_visible = _sibling_hud.visible
+		_sibling_hud.visible = false
+		var hud_panel := _sibling_hud.get_node_or_null("Panel") as CanvasItem
+		if hud_panel != null:
+			hud_panel.visible = false
 	if pause_tree_when_open:
 		get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_menu_root.visible = true
 	_refresh_from_player_if_bound()
+	_update_map_pin()
 	call_deferred("_sync_indicator_immediate")
+	call_deferred("_focus_active_tab_entry")
 	menu_opened.emit()
 
 
@@ -369,11 +466,23 @@ func close_menu() -> void:
 		return
 	_is_open = false
 	_is_dragging_stage = false
+	_is_panning_map = false
 	_menu_root.visible = false
+	if _sibling_hud != null and is_instance_valid(_sibling_hud):
+		_sibling_hud.visible = _previous_hud_visible
 	if pause_tree_when_open:
 		get_tree().paused = _previous_pause_state
 	Input.mouse_mode = _previous_mouse_mode
 	menu_closed.emit()
+
+
+func _is_sibling_options_open() -> bool:
+	if _sibling_game_menus == null or not is_instance_valid(_sibling_game_menus):
+		return false
+	for info in _sibling_game_menus.get_property_list():
+		if str(info.get("name", "")) == "_menu_open":
+			return bool(_sibling_game_menus.get("_menu_open"))
+	return false
 
 
 func toggle_menu() -> void:
@@ -410,8 +519,46 @@ func set_active_tab(index: int, animate: bool = true) -> void:
 
 	_drag_rotate_area.visible = (clamped == 0 and background_mode != BackgroundMode.TRANSPARENT_OVERLAY)
 	_stage_viewport_container.visible = (clamped == 0 and (background_mode == BackgroundMode.LIVE_3D_STAGE or (background_mode == BackgroundMode.STATIC_TEXTURE and composite_3d_character_over_backdrop)))
+	if clamped == 1:
+		call_deferred("_update_map_pin")
 	_move_tab_indicator(clamped, animate)
 	tab_changed.emit(TAB_NAMES[clamped])
+
+
+func _focus_active_tab_entry() -> void:
+	match _active_tab_index:
+		0:
+			if _attire_slots.size() > 0:
+				_attire_slots[0].grab_focus()
+		2:
+			if _inventory_slots.size() > 0:
+				_inventory_slots[0].grab_focus()
+		3:
+			if _skill_buttons.size() > 0:
+				_skill_buttons[0].grab_focus()
+
+
+func _wire_focus_neighbors() -> void:
+	for i in _attire_slots.size():
+		var s := _attire_slots[i]
+		if i > 0:
+			s.focus_neighbor_left = _attire_slots[i - 1].get_path()
+		if i < _attire_slots.size() - 1:
+			s.focus_neighbor_right = _attire_slots[i + 1].get_path()
+		else:
+			s.focus_neighbor_right = _weapon_slot.get_path()
+	_weapon_slot.focus_neighbor_left = _attire_slots[_attire_slots.size() - 1].get_path()
+	_weapon_slot.focus_neighbor_bottom = _core_slot.get_path()
+	_core_slot.focus_neighbor_top = _weapon_slot.get_path()
+	_core_slot.focus_neighbor_left = _attire_slots[_attire_slots.size() - 1].get_path()
+	_inv_use_button.focus_neighbor_right = _inv_equip_button.get_path()
+	_inv_equip_button.focus_neighbor_left = _inv_use_button.get_path()
+	for i in _quickbar_buttons.size():
+		if i > 0:
+			_quickbar_buttons[i].focus_neighbor_left = _quickbar_buttons[i - 1].get_path()
+		if i < _quickbar_buttons.size() - 1:
+			_quickbar_buttons[i].focus_neighbor_right = _quickbar_buttons[i + 1].get_path()
+		_quickbar_buttons[i].focus_neighbor_bottom = _skill_select_button.get_path()
 
 
 func set_attributes(stats: Dictionary) -> void:
@@ -523,13 +670,58 @@ func _apply_background_mode() -> void:
 
 
 func _apply_map_texture() -> void:
-	if map_texture != null:
-		_map_texture_rect.texture = map_texture
+	var tex := map_texture if map_texture != null else DEFAULT_MAP_TEX
+	if tex != null:
+		_map_texture_rect.texture = tex
 		_map_texture_rect.visible = true
 		_map_placeholder.visible = false
 	else:
 		_map_texture_rect.visible = false
 		_map_placeholder.visible = true
+
+
+func _on_map_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			_map_zoom = clampf(_map_zoom + 0.18, 1.0, 3.0)
+			_apply_map_transform()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			_map_zoom = clampf(_map_zoom - 0.18, 1.0, 3.0)
+			_apply_map_transform()
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			_is_panning_map = event.pressed
+			_last_map_drag = event.position
+	elif event is InputEventMouseMotion and _is_panning_map and _map_zoom > 1.01:
+		_map_pan += event.position - _last_map_drag
+		_last_map_drag = event.position
+		_apply_map_transform()
+
+
+func _apply_map_transform() -> void:
+	var content_size := _map_content.size
+	var max_pan := (content_size * (_map_zoom - 1.0)) * 0.5
+	_map_pan.x = clampf(_map_pan.x, -max_pan.x, max_pan.x)
+	_map_pan.y = clampf(_map_pan.y, -max_pan.y, max_pan.y)
+	_map_texture_rect.pivot_offset = content_size * 0.5
+	_map_texture_rect.scale = Vector2(_map_zoom, _map_zoom)
+	_map_texture_rect.position = _map_pan
+	_update_map_pin()
+
+
+func _update_map_pin() -> void:
+	if not is_instance_valid(_map_player_pin) or not is_instance_valid(_map_content):
+		return
+	var norm := Vector2(0.5, 0.52)
+	if _bound_player is Node3D and is_instance_valid(_bound_player):
+		var pos := (_bound_player as Node3D).global_position
+		norm.x = clampf((pos.x - map_world_bounds.position.x) / maxf(map_world_bounds.size.x, 1.0), 0.05, 0.95)
+		norm.y = clampf((pos.z - map_world_bounds.position.y) / maxf(map_world_bounds.size.y, 1.0), 0.05, 0.95)
+	var content_size := _map_content.size
+	if content_size.x < 10.0 or content_size.y < 10.0:
+		return
+	var center := content_size * 0.5
+	var local_pt := (norm * content_size - center) * _map_zoom + center + _map_pan
+	_map_player_pin.position = local_pt - _map_player_pin.size * 0.5
 
 
 func _apply_prompt_badges() -> void:
@@ -602,7 +794,7 @@ func _update_inventory_filter_styles() -> void:
 	}
 	for key in filters.keys():
 		var btn := filters[key] as Button
-		var active := (key == _inventory_filter)
+		var active: bool = (str(key) == _inventory_filter)
 		btn.add_theme_color_override("font_color", COLOR_TAB_ACTIVE if active else COLOR_TAB_INACTIVE)
 
 
@@ -682,6 +874,7 @@ func _on_skill_row_pressed(index: int) -> void:
 	_skill_detail_stats.text = "ENERGY %d   /   STAMINA %d   /   CD %.1fs" % [e_cost, s_cost, cd]
 	_skill_detail_desc.text = str(_selected_skill_data.get("description", ""))
 	_skill_select_button.disabled = false
+	_refresh_quickbar_buttons()
 
 
 func _on_select_skill_pressed() -> void:
@@ -692,6 +885,45 @@ func _on_select_skill_pressed() -> void:
 		if _has_property(_bound_player, "selected_skill"):
 			_bound_player.set("selected_skill", sname.capitalize())
 	skill_selected.emit(_selected_skill_data.duplicate(true))
+
+
+func _connect_quickbar_buttons() -> void:
+	for i in _quickbar_buttons.size():
+		_quickbar_buttons[i].pressed.connect(_on_quickbar_slot_pressed.bind(i))
+
+
+func _on_quickbar_slot_pressed(slot_index: int) -> void:
+	if _selected_skill_data.is_empty():
+		return
+	var skill_label := str(_selected_skill_data.get("name", "")).capitalize()
+	if _loadout != null:
+		var qb: Array = _loadout.get("quickbar")
+		if slot_index >= 0 and slot_index < qb.size():
+			qb[slot_index] = skill_label
+			_loadout.set("quickbar", qb)
+			if persist_loadout:
+				_loadout.call("save_to_file")
+	if _bound_player != null and is_instance_valid(_bound_player) and _has_property(_bound_player, "quickbar"):
+		var pqb := _bound_player.get("quickbar") as Array
+		if pqb != null and slot_index < pqb.size():
+			pqb[slot_index] = skill_label
+	_refresh_quickbar_buttons()
+
+
+func _refresh_quickbar_buttons() -> void:
+	var qb: Array = []
+	if _bound_player != null and is_instance_valid(_bound_player) and _has_property(_bound_player, "quickbar"):
+		qb = _bound_player.get("quickbar") as Array
+	elif _loadout != null:
+		qb = _loadout.get("quickbar")
+	var current_name := str(_selected_skill_data.get("name", "")).to_upper()
+	for i in _quickbar_buttons.size():
+		var btn := _quickbar_buttons[i]
+		var assigned := str(qb[i]) if i < qb.size() else ""
+		btn.text = str(i + 1)
+		btn.tooltip_text = "Slot %d: %s" % [i + 1, assigned if not assigned.is_empty() else "Empty"]
+		var matches := (not current_name.is_empty() and assigned.to_upper() == current_name)
+		btn.add_theme_color_override("font_color", COLOR_TAB_ACTIVE if matches else COLOR_TAB_INACTIVE)
 
 
 # ---------------------------------------------------------------------------
@@ -775,14 +1007,28 @@ func _on_equip_item_pressed() -> void:
 	if _selected_inventory_item.is_empty():
 		return
 	var equip_slot := str(_selected_inventory_item.get("equip_slot", "weapon"))
-	if equip_slot == "weapon":
-		set_weapon_slot(_selected_inventory_item)
-		if _bound_player != null and is_instance_valid(_bound_player) and _bound_player.has_method("set_weapon"):
-			_bound_player.call("set_weapon", str(_selected_inventory_item.get("name", "")))
-	elif equip_slot == "core":
-		set_core_slot(_selected_inventory_item)
-	elif equip_slot == "attire":
-		set_attire_slot(int(_selected_inventory_item.get("slot_index", 1)), _selected_inventory_item)
+	if _loadout != null:
+		if equip_slot == "weapon":
+			_loadout.set("weapon_slot", _selected_inventory_item.duplicate(true))
+		elif equip_slot == "core":
+			_loadout.set("core_slot", _selected_inventory_item.duplicate(true))
+		elif equip_slot == "attire":
+			var attire: Array = _loadout.get("attire_slots")
+			var idx := clampi(int(_selected_inventory_item.get("slot_index", 1)), 0, 4)
+			attire[idx] = _selected_inventory_item.duplicate(true)
+			_loadout.set("attire_slots", attire)
+		if persist_loadout:
+			_loadout.call("save_to_file")
+		_apply_loadout_to_ui()
+	else:
+		if equip_slot == "weapon":
+			set_weapon_slot(_selected_inventory_item)
+		elif equip_slot == "core":
+			set_core_slot(_selected_inventory_item)
+		elif equip_slot == "attire":
+			set_attire_slot(int(_selected_inventory_item.get("slot_index", 1)), _selected_inventory_item)
+	if equip_slot == "weapon" and _bound_player != null and is_instance_valid(_bound_player) and _bound_player.has_method("set_weapon"):
+		_bound_player.call("set_weapon", str(_selected_inventory_item.get("name", "")))
 	item_equipped.emit(_selected_inventory_item.duplicate(true), equip_slot)
 
 

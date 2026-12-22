@@ -940,30 +940,8 @@
             <span class="detail-meta">NIGHT SECTOR 01</span>
           </div>
           <div class="h-rule soft"></div>
-          <div class="map-canvas-wrap" id="mapCanvasWrap">
-            <svg viewBox="0 0 800 460" style="width:100%;height:100%;display:block;opacity:0.72;">
-              <defs>
-                <radialGradient id="moonGlow" cx="82%" cy="18%" r="35%">
-                  <stop offset="0%" stop-color="rgba(194,48,48,0.28)" />
-                  <stop offset="100%" stop-color="rgba(194,48,48,0)" />
-                </radialGradient>
-              </defs>
-              <rect width="800" height="460" fill="url(#moonGlow)" />
-              <g stroke="rgba(180,190,205,0.12)" stroke-width="1">
-                <line x1="0" y1="92" x2="800" y2="92" />
-                <line x1="0" y1="184" x2="800" y2="184" />
-                <line x1="0" y1="276" x2="800" y2="276" />
-                <line x1="0" y1="368" x2="800" y2="368" />
-                <line x1="160" y1="0" x2="160" y2="460" />
-                <line x1="320" y1="0" x2="320" y2="460" />
-                <line x1="480" y1="0" x2="480" y2="460" />
-                <line x1="640" y1="0" x2="640" y2="460" />
-              </g>
-              <path d="M 0 330 Q 220 290, 410 345 T 800 310 L 800 460 L 0 460 Z" fill="rgba(14,24,38,0.85)" stroke="rgba(214,209,199,0.25)" />
-              <path d="M 30 322 Q 240 278, 430 334 T 770 302" fill="none" stroke="rgba(245,184,87,0.42)" stroke-width="2" />
-              <path d="M 190 120 L 410 210 L 600 155 M 410 210 L 420 355 M 410 210 L 210 265" fill="none" stroke="rgba(214,209,199,0.22)" stroke-width="3" />
-              <circle cx="410" cy="210" r="46" fill="rgba(245,184,87,0.06)" stroke="rgba(245,184,87,0.38)" stroke-width="1.5" />
-            </svg>
+          <div class="map-canvas-wrap" id="mapCanvasWrap" style="display:flex;align-items:center;justify-content:center;background:rgba(8,11,17,0.88);">
+            <img src="godot_ready/assets/ui/game_menu/luna_crossing_map.png" alt="Luna Crossing Map" style="max-width:96%;max-height:96%;object-fit:contain;filter:brightness(0.86) saturate(0.92) drop-shadow(0 10px 28px rgba(0,0,0,0.65));pointer-events:none;" />
             <div id="mapPins"></div>
           </div>
         </div>

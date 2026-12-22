@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/redmoon_game_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://assets/ui/game_menu/redmoon_menu_theme.tres" id="2_theme"]
@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/game_menu/menu_backdrop_luna_crossing.png" id="12_backdrop"]
 [ext_resource type="Shader" path="res://shaders/ui/dais_turntable_360.gdshader" id="13_dais_fx"]
 [ext_resource type="PackedScene" path="res://assets/characters/jasmine_v40_base.glb" id="14_jasmine"]
+[ext_resource type="Texture2D" path="res://assets/ui/game_menu/luna_crossing_map.png" id="15_map"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("7_vignette")
@@ -108,17 +109,36 @@ corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_frame"]
-bg_color = Color(0.022, 0.028, 0.042, 0.68)
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.022, 0.028, 0.042, 0.72)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.82, 0.8, 0.75, 0.24)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_pin"]
+bg_color = Color(1, 0.85, 0.48, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.18, 0.1, 0.02, 0.95)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+shadow_color = Color(1, 0.6, 0.15, 0.8)
+shadow_size = 8
+
 [node name="RedmoonGameMenu" type="CanvasLayer"]
 process_mode = 3
-layer = 100
+layer = 105
 script = ExtResource("1_menu")
+map_texture = ExtResource("15_map")
 character_preview_scene = ExtResource("14_jasmine")
 composite_3d_character_over_backdrop = true
 
@@ -776,20 +796,36 @@ anchor_bottom = 0.92
 theme_override_styles/panel = SubResource("StyleBoxFlat_dark_frame")
 
 [node name="MapContent" type="Control" parent="MenuRoot/ContentArea/MapPage/MapFrame"]
+clip_contents = true
 layout_mode = 2
+mouse_filter = 0
 
 [node name="MapTextureRect" type="TextureRect" parent="MenuRoot/ContentArea/MapPage/MapFrame/MapContent"]
-visible = false
+modulate = Color(0.82, 0.86, 0.96, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("15_map")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="PlayerPin" type="Panel" parent="MenuRoot/ContentArea/MapPage/MapFrame/MapContent"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 0
+offset_left = 398.0
+offset_top = 240.0
+offset_right = 412.0
+offset_bottom = 254.0
+mouse_filter = 2
+tooltip_text = "Jasmine (Current Location)"
+theme_override_styles/panel = SubResource("StyleBoxFlat_player_pin")
+
 [node name="MapPlaceholder" type="Label" parent="MenuRoot/ContentArea/MapPage/MapFrame/MapContent"]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1095,6 +1131,65 @@ theme_override_colors/font_color = Color(0.84, 0.82, 0.78, 0.88)
 theme_override_fonts/font = ExtResource("6_font_value")
 theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
+
+[node name="QuickbarLabel" type="Label" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.72, 0.9)
+theme_override_fonts/font = ExtResource("5_font_label")
+theme_override_font_sizes/font_size = 11
+text = "ASSIGN TO QUICKBAR"
+
+[node name="QuickbarRow" type="HBoxContainer" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="QB1" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1"
+
+[node name="QB2" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "2"
+
+[node name="QB3" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "3"
+
+[node name="QB4" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "4"
+
+[node name="QB5" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "5"
+
+[node name="QB6" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "6"
+
+[node name="QB7" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "7"
+
+[node name="QB8" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout/QuickbarRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "8"
 
 [node name="SelectSkillButton" type="Button" parent="MenuRoot/ContentArea/SkillsPage/SkillsRight/Layout"]
 layout_mode = 2
